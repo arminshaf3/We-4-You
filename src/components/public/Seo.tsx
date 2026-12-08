@@ -37,6 +37,10 @@ const PAGES: Record<string, { title: string; description: string }> = {
     title: 'Found a We 4 You Band',
     description: 'Found someone wearing a We 4 You band anywhere in Sri Lanka? Report the code and our office contacts the registered person.',
   },
+  '/we4u': {
+    title: 'We4U | WE 4 U (PVT) LTD Identification Band',
+    description: 'We4U and WE 4 U (PVT) LTD provide the We 4 You identification band on we4u.care for children, adults, and seniors in every province of Sri Lanka.',
+  },
   '/faq': {
     title: 'Frequently Asked Questions',
     description: 'Answers about We 4 You bands, who can wear them, subscriptions, and how the office contact service works.',

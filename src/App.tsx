@@ -19,6 +19,7 @@ import { RegistrationConfirmationPage } from './pages/public/RegistrationConfirm
 import { ContactPage } from './pages/public/ContactPage';
 import { FoundBandPage } from './pages/public/FoundBandPage';
 import { FaqPage } from './pages/public/FaqPage';
+import { We4uGuidePage } from './pages/public/We4uGuidePage';
 import { ReturnPolicyPage } from './pages/public/ReturnPolicyPage';
 import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage';
 import { TermsPage } from './pages/public/TermsPage';
@@ -69,6 +70,7 @@ export const App: React.FC = () => {
               <Route path="/found-band" element={<FoundBandPage />} />
               <Route path="/band/:publicCode" element={<FoundBandPage />} />
               <Route path="/faq" element={<FaqPage />} />
+              <Route path="/we4u" element={<We4uGuidePage />} />
               <Route path="/return-policy" element={<ReturnPolicyPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />

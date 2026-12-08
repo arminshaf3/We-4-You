@@ -222,6 +222,19 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <section className="py-14 sm:py-16 bg-white border-t border-border-subtle">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <h2 className="text-3xl font-heading font-bold text-navy">We4U is WE 4 U (PVT) LTD</h2>
+          <p className="text-base text-content-body leading-relaxed">
+            If you searched We4U, We 4 U, we4u pvt ltd, or identification band, you are in the right place. WE 4 U (PVT) LTD, company number PV 00379002, makes the We 4 You band and runs the office service at we4u.care. The band can be worn by a child, an adult, a senior, or a traveler anywhere in Sri Lanka.
+          </p>
+          <Link to="/we4u" className="inline-flex items-center gap-2 text-navy font-heading font-semibold hover:underline">
+            Read the full We4U band guide
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* 5. Subscription Preview */}
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
