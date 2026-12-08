@@ -160,7 +160,7 @@ export const HowItWorksPage: React.FC = () => {
                 <Globe className="w-5 h-5" />
               </div>
               <span className="text-xs font-semibold uppercase tracking-wider text-content-muted block">1. Website</span>
-              <span className="text-base font-mono font-bold text-navy block">we4you.org</span>
+              <span className="text-base font-mono font-bold text-navy block">we4u.care</span>
               <p className="text-xs text-content-muted">
                 Directs any smartphone user to our official assistance portal.
               </p>

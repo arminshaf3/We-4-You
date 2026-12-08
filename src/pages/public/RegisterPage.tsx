@@ -3,7 +3,10 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
 import { FormField, Input, Select, Textarea, commitFormattedInput } from '../../components/common/FormField';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
-import { CardPaymentForm, CardFormData, validateCardData } from '../../components/common/CardPaymentForm';
+import { CardFormData } from '../../components/common/CardPaymentForm';
+import { formatMoney, formatPlanPrice } from '../../utils/planPrice';
+import { splitPersonName, startPayHereCheckout } from '../../services/payhere';
+import { notifyCustomer } from '../../services/customerSms';
 import { useApp } from '../../context/AppContext';
 import { supabaseService } from '../../services/supabaseService';
 import { calculateDetailedAge, BLOOD_GROUPS, GENDER_OPTIONS } from '../../utils/ageCalculator';
@@ -453,9 +456,8 @@ export const RegisterPage: React.FC = () => {
       newErrors.planId = 'Please select a subscription plan.';
     }
 
-    if (paymentMethod === 'card') {
-      const cardErrs = validateCardData(cardData);
-      Object.assign(newErrors, cardErrs);
+    if (paymentMethod === 'card' && !email.trim()) {
+      newErrors.email = 'Email is required for PayHere checkout.';
     }
 
     if (!authorityConfirmed) {
@@ -550,15 +552,34 @@ export const RegisterPage: React.FC = () => {
           vendorId: vendorId || 'DIRECT',
           planId: selectedPlanId,
           paymentMethod,
-          cardDetails: isCard ? {
-            brand: cardData.brand || 'Visa',
-            last4: cardData.last4 || '4242',
-            cardholderName: cardData.cardholderName.trim() || guardianName.trim(),
-            expMonth: cardData.expiryDate.split('/')[0] || '12',
-            expYear: cardData.expiryDate.split('/')[1] || '28',
-            transactionId: txnId || `TXN-CARD-${Date.now()}`,
-          } : undefined,
+          cardDetails: undefined,
         });
+
+        notifyCustomer('device_registered', mobile.trim(), bandCode.toUpperCase().trim());
+
+        if (isCard) {
+          const person = splitPersonName(guardianName);
+          try {
+            await startPayHereCheckout({
+              planId: selectedPlanId,
+              firstName: person.firstName,
+              lastName: person.lastName,
+              email: email.trim(),
+              phone: mobile.trim(),
+              address: address.trim() || 'Colombo',
+              city: 'Colombo',
+              registrationId: newRegistration.referenceNumber,
+              bandCode: bandCode.toUpperCase().trim(),
+            });
+            return;
+          } catch (payError) {
+            setIsSubmitting(false);
+            const message = payError instanceof Error ? payError.message : 'PayHere checkout could not start';
+            setErrors((prev) => ({ ...prev, payment: message }));
+            addToast('error', 'Payment not started', message);
+            return;
+          }
+        }
 
         setIsSubmitting(false);
 
@@ -629,7 +650,7 @@ export const RegisterPage: React.FC = () => {
             Connect &amp; Activate Your Band
           </h1>
           <p className="text-sm text-content-muted max-w-lg mx-auto leading-relaxed">
-            Link your physical wristband to authorized emergency contacts for 24/7 child safety and recovery.
+            Link a wristband anyone can wear — a child, adult, senior, or traveler — to private emergency contacts.
           </p>
         </div>
 
@@ -1172,8 +1193,7 @@ export const RegisterPage: React.FC = () => {
                           )}
                         </div>
                         <div className="text-xl font-heading font-extrabold text-navy">
-                          {plan.priceFormatted}
-                          <span className="text-xs text-content-muted font-normal ml-1">/ {plan.durationMonths} Months</span>
+                          {formatPlanPrice(plan)}
                         </div>
                         <p className="text-2xs text-content-muted leading-relaxed">
                           Includes 24/7 hotline dispatch, emergency SMS broadcasts, and digital safety certificate.
@@ -1182,7 +1202,7 @@ export const RegisterPage: React.FC = () => {
 
                       <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
                         <span className="text-2xs font-semibold text-slate-500">
-                          ${(plan.priceAmount / plan.durationMonths).toFixed(2)}/month
+                          {formatMoney(plan.priceAmount / plan.durationMonths, plan.currency || 'LKR')}/month
                         </span>
                         <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                           isSelected ? 'border-navy bg-navy text-white' : 'border-slate-300'
@@ -1223,8 +1243,8 @@ export const RegisterPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <CreditCard className={`w-4 h-4 ${paymentMethod === 'card' ? 'text-navy' : 'text-slate-400'}`} />
                     <div>
-                      <span className="font-bold text-xs text-navy block">Debit / Credit Card</span>
-                      <span className="text-3xs text-emerald-700 font-semibold">Instant Online</span>
+                      <span className="font-bold text-xs text-navy block">PayHere</span>
+                      <span className="text-3xs text-emerald-700 font-semibold">Card or bank</span>
                     </div>
                   </div>
                 </button>
@@ -1250,16 +1270,13 @@ export const RegisterPage: React.FC = () => {
 
               {/* Card Form */}
               {paymentMethod === 'card' ? (
-                <div className="pt-2">
-                  <CardPaymentForm
-                    cardData={cardData}
-                    onChange={setCardData}
-                    errors={errors}
-                    planAmountFormatted={selectedPlan?.priceFormatted}
-                    planName={selectedPlan?.name}
-                    isProcessing={isSubmitting}
-                    compact
-                  />
+                <div className="pt-2 p-4 rounded-xl bg-neutral-soft border border-border-subtle text-sm text-content-body space-y-2">
+                  <p className="font-semibold text-navy">Pay securely with PayHere</p>
+                  <p>
+                    Card details are entered on PayHere’s page, not on this website. The amount charged is {selectedPlan ? formatPlanPrice(selectedPlan) : 'the selected plan price'}.
+                  </p>
+                  {errors.payment && <p className="text-rose-700 text-xs">{errors.payment}</p>}
+                  {errors.email && <p className="text-rose-700 text-xs">{errors.email}</p>}
                 </div>
               ) : (
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
@@ -1310,7 +1327,7 @@ export const RegisterPage: React.FC = () => {
                 leftIcon={<ShieldCheck className="w-4 h-4 text-brand-mint" />}
               >
                 {paymentMethod === 'card'
-                  ? `Activate Band & Complete (${selectedPlan?.priceFormatted})`
+                  ? `Pay with PayHere (${selectedPlan ? formatPlanPrice(selectedPlan) : ''})`
                   : 'Submit Registration'}
               </Button>
             </div>

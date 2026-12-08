@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import { corsHeaders } from '../_shared/requireStaff.ts';
+import { sendMobitelSms } from '../_shared/mobitelSms.ts';
 
 function safeCard(input: unknown) {
   if (!input || typeof input !== 'object') return null;
@@ -64,6 +65,13 @@ serve(async (req) => {
         status: 400,
         headers: { ...headers, 'Content-Type': 'application/json' },
       });
+    }
+
+    if (guardian.mobile) {
+      await sendMobitelSms(
+        String(guardian.mobile),
+        `We 4 You: Registration ${refNumber} received for band ${String(bandCode).toUpperCase()}. We will confirm after payment.`,
+      ).catch(() => {});
     }
 
     return new Response(JSON.stringify({ success: true, referenceNumber: refNumber, registration: data }), {

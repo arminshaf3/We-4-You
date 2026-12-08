@@ -1,0 +1,109 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+
+const SITE = 'https://we4u.care';
+const SITE_NAME = 'We 4 You';
+
+const PAGES: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Identification Bands for Every Age in Sri Lanka',
+    description: 'We 4 You wristbands can be worn by children, adults, seniors, and travelers across every region of Sri Lanka. A private office reconnects someone with their emergency contacts.',
+  },
+  '/about': {
+    title: 'About We 4 You',
+    description: 'WE 4 U (PVT) LTD provides identification wristbands and a central office contact service for families in all provinces of Sri Lanka.',
+  },
+  '/how-it-works': {
+    title: 'How the Identification Band Works',
+    description: 'Register a band, wear it anywhere in Sri Lanka, and our office contacts your people if someone reports the code.',
+  },
+  '/subscriptions': {
+    title: 'Band Subscription Plans',
+    description: 'Choose a We 4 You subscription and pay online with PayHere. Coverage is for anyone wearing the band, in every region.',
+  },
+  '/register': {
+    title: 'Register Your Band',
+    description: 'Register a We 4 You identification band for a child, adult, senior, or traveler. Pay the subscription with PayHere.',
+  },
+  '/registration/confirmation': {
+    title: 'Registration Received',
+    description: 'Your We 4 You band registration has been received.',
+  },
+  '/contact': {
+    title: 'Contact We 4 You',
+    description: 'Contact the We 4 You office about a band, registration, or subscription. We reply by phone and SMS.',
+  },
+  '/found-band': {
+    title: 'Found a We 4 You Band',
+    description: 'Found someone wearing a We 4 You band anywhere in Sri Lanka? Report the code and our office contacts the registered person.',
+  },
+  '/faq': {
+    title: 'Frequently Asked Questions',
+    description: 'Answers about We 4 You bands, who can wear them, subscriptions, and how the office contact service works.',
+  },
+  '/privacy-policy': {
+    title: 'Privacy Policy',
+    description: 'How WE 4 U (PVT) LTD collects and protects personal data for band wearers and their contacts.',
+  },
+  '/terms': {
+    title: 'Terms and Conditions',
+    description: 'Terms for buying a We 4 You identification band and subscribing to the contact service at we4u.care.',
+  },
+  '/return-policy': {
+    title: 'Return Policy',
+    description: 'Return and refund rules for We 4 You identification bands.',
+  },
+};
+
+function pageFor(pathname: string) {
+  if (pathname.startsWith('/band/')) return PAGES['/found-band'];
+  if (pathname.startsWith('/privacy')) return PAGES['/privacy-policy'];
+  if (pathname.startsWith('/terms')) return PAGES['/terms'];
+  return PAGES[pathname] || {
+    title: 'We 4 You',
+    description: 'Identification wristbands and an office contact service for every region of Sri Lanka.',
+  };
+}
+
+function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+  let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attr, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+export const Seo: React.FC = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const page = pageFor(pathname);
+    const url = `${SITE}${pathname === '/' ? '/' : pathname}`;
+    document.title = `${page.title} | ${SITE_NAME}`;
+    upsertMeta('name', 'description', page.description);
+    upsertMeta('name', 'robots', pathname.startsWith('/admin') ? 'noindex' : 'index, follow');
+    upsertMeta('property', 'og:title', `${page.title} | ${SITE_NAME}`);
+    upsertMeta('property', 'og:description', page.description);
+    upsertMeta('property', 'og:url', url);
+    upsertMeta('property', 'og:type', 'website');
+    upsertMeta('property', 'og:site_name', SITE_NAME);
+    upsertMeta('property', 'og:locale', 'en_LK');
+    upsertMeta('name', 'twitter:card', 'summary_large_image');
+    upsertMeta('name', 'twitter:title', `${page.title} | ${SITE_NAME}`);
+    upsertMeta('name', 'twitter:description', page.description);
+    upsertMeta('name', 'geo.region', 'LK');
+    upsertMeta('name', 'geo.placename', 'Sri Lanka');
+
+    let canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+  }, [pathname]);
+
+  return null;
+};

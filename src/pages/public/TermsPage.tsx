@@ -35,7 +35,7 @@ export const TermsPage: React.FC = () => {
             <span>Last updated: November 2, 2026</span>
           </p>
           <p className="text-base sm:text-lg text-content-body mt-4 leading-relaxed font-body">
-            Welcome to <strong>We 4 You</strong>. These Business Terms &amp; Conditions govern the purchase of our child identification wristbands, subscription to our central guardian contact service, and use of our website (<a href="https://we-4-you.vercel.app" className="text-navy font-semibold underline">we-4-you.vercel.app</a>).
+            Welcome to <strong>We 4 You</strong>. These Business Terms &amp; Conditions govern the purchase of our child identification wristbands, subscription to our central guardian contact service, and use of our website (<a href="https://we4u.care" className="text-navy font-semibold underline">we4u.care</a>).
           </p>
         </div>
 

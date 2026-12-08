@@ -1,0 +1,8 @@
+[functions.payhere-notify]
+verify_jwt = false
+
+[functions.payhere-start]
+verify_jwt = false
+
+[functions.send-customer-sms]
+verify_jwt = false

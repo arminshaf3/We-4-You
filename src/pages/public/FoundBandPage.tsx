@@ -88,7 +88,7 @@ export const FoundBandPage: React.FC = () => {
   return (
     <div className="py-10 sm:py-16 bg-white min-h-[80vh]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: 'Found a Child or Band' }]} className="mb-8" />
+        <Breadcrumbs items={[{ label: 'Found a Person or Band' }]} className="mb-8" />
 
         {/* Page Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
@@ -99,7 +99,7 @@ export const FoundBandPage: React.FC = () => {
             Emergency Assistance &amp; Reconnection
           </span>
           <h1 className="text-3xl sm:text-5xl font-heading font-bold text-navy leading-tight tracking-tight">
-            Have you found a child or lost band?
+            Have you found someone wearing our band?
           </h1>
           <p className="text-base sm:text-lg text-content-body mt-3 leading-relaxed">
             Thank you for stepping in to help. If you have found a person wearing a We 4 You identification wristband, you can report it instantly below or call our 24/7 office helpline.
@@ -197,7 +197,7 @@ export const FoundBandPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-xl font-heading font-bold text-navy">
-                  Public Found-Child Report Form
+                  Found Person or Band Report
                 </h3>
                 <p className="text-xs text-content-body">
                   Submit details immediately so our emergency staff can alert the verified family.

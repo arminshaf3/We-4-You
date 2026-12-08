@@ -4,7 +4,6 @@ import { Button } from '../../components/common/Button';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Modal } from '../../components/common/Modal';
 import { FormField, Input, Select, commitFormattedInput } from '../../components/common/FormField';
-import { CardPaymentForm, CardFormData, validateCardData } from '../../components/common/CardPaymentForm';
 import { useApp } from '../../context/AppContext';
 import {
   Check,
@@ -21,9 +20,11 @@ import {
   Printer,
 } from 'lucide-react';
 import { SubscriptionPlan, Payment } from '../../types';
+import { formatPlanPrice, formatMoney } from '../../utils/planPrice';
+import { splitPersonName, startPayHereCheckout } from '../../services/payhere';
 
 export const SubscriptionsPage: React.FC = () => {
-  const { activePlans, settings, bands, childrenRecords, subscriptions, directSubscribeWithCard } = useApp();
+  const { activePlans, settings, bands, childrenRecords, subscriptions, addToast } = useApp();
   const navigate = useNavigate();
 
   // Direct Card Checkout / Renewal Modal State
@@ -32,14 +33,7 @@ export const SubscriptionsPage: React.FC = () => {
   const [directBandCode, setDirectBandCode] = useState('');
   const [directGuardianName, setDirectGuardianName] = useState('');
   const [directPhone, setDirectPhone] = useState('');
-  const [cardData, setCardData] = useState<CardFormData>({
-    cardNumber: '',
-    cardholderName: '',
-    expiryDate: '',
-    cvv: '',
-    brand: 'Card',
-    last4: '',
-  });
+  const [directEmail, setDirectEmail] = useState('');
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedPayment, setCompletedPayment] = useState<Payment | null>(null);
@@ -64,34 +58,28 @@ export const SubscriptionsPage: React.FC = () => {
     if (!directBandCode.trim()) errs.bandCode = 'Printed band code is required.';
     if (!directGuardianName.trim()) errs.guardianName = 'Guardian name is required.';
     if (!directPhone.trim()) errs.phone = 'Mobile phone number is required.';
-
-    const cardErrs = validateCardData(cardData);
-    Object.assign(errs, cardErrs);
+    if (!directEmail.trim()) errs.email = 'Email is required for PayHere.';
 
     setFormErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     setIsSubmitting(true);
-
-    setTimeout(() => {
-      const result = directSubscribeWithCard({
-        bandCode: directBandCode.trim(),
-        planId: selectedPlan.id,
-        guardianName: directGuardianName.trim(),
-        guardianPhone: directPhone.trim(),
-        cardDetails: {
-          brand: cardData.brand,
-          last4: cardData.last4,
-          cardholderName: cardData.cardholderName.trim() || directGuardianName.trim(),
-          transactionId: `TXN-CARD-2026-${Math.floor(100000 + Math.random() * 900000)}`,
-        },
-      });
-
+    const person = splitPersonName(directGuardianName);
+    startPayHereCheckout({
+      planId: selectedPlan.id,
+      firstName: person.firstName,
+      lastName: person.lastName,
+      email: directEmail.trim(),
+      phone: directPhone.trim(),
+      address: 'Colombo',
+      city: 'Colombo',
+      bandCode: directBandCode.trim(),
+    }).catch((payError) => {
       setIsSubmitting(false);
-      if (result.receipt) {
-        setCompletedPayment(result.receipt);
-      }
-    }, 700);
+      const message = payError instanceof Error ? payError.message : 'PayHere checkout could not start';
+      setFormErrors((prev) => ({ ...prev, payment: message }));
+      addToast('error', 'Payment not started', message);
+    });
   };
 
   return (
@@ -149,7 +137,7 @@ export const SubscriptionsPage: React.FC = () => {
                 {/* Price Display */}
                 <div className="mb-4 pb-4 border-b border-border-subtle">
                   <span className="text-2xl sm:text-3xl font-heading font-bold text-navy block">
-                    {plan.priceFormatted}
+                    {formatPlanPrice(plan)}
                   </span>
                   <span className="text-xs text-content-muted mt-1 block">
                     Duration: {plan.durationMonths} months coverage
@@ -383,7 +371,7 @@ export const SubscriptionsPage: React.FC = () => {
                     label="Emergency Mobile Phone"
                     id="directPhone"
                     required
-                    hint="For emergency voice calls &amp; notifications"
+                    hint="PayHere receipt SMS is sent to this number"
                     error={formErrors.phone}
                   >
                     <Input
@@ -391,24 +379,35 @@ export const SubscriptionsPage: React.FC = () => {
                       type="tel"
                       value={directPhone}
                       onChange={(e) => setDirectPhone(e.target.value)}
-                      placeholder="+1 (555) 019-2834"
+                      placeholder="07X XXX XXXX"
+                      required
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="Email"
+                    id="directEmail"
+                    required
+                    error={formErrors.email}
+                  >
+                    <Input
+                      id="directEmail"
+                      type="email"
+                      value={directEmail}
+                      onChange={(e) => setDirectEmail(e.target.value)}
+                      placeholder="name@example.com"
                       required
                     />
                   </FormField>
                 </div>
               </div>
 
-              {/* Right Column: Card Payment Form */}
               <div className="space-y-4">
-                <CardPaymentForm
-                  cardData={cardData}
-                  onChange={setCardData}
-                  errors={formErrors}
-                  planAmountFormatted={selectedPlan?.priceFormatted}
-                  planName={selectedPlan?.name}
-                  isProcessing={isSubmitting}
-                  compact={true}
-                />
+                <div className="p-4 rounded-xl bg-neutral-soft border border-border-subtle text-sm text-content-body space-y-2">
+                  <p className="font-semibold text-navy">PayHere checkout</p>
+                  <p>You will be redirected to PayHere to pay {selectedPlan ? formatPlanPrice(selectedPlan) : 'this plan'}. Card numbers are not stored on this site.</p>
+                  {formErrors.payment && <p className="text-rose-700 text-xs">{formErrors.payment}</p>}
+                </div>
               </div>
 
             </div>
@@ -433,7 +432,7 @@ export const SubscriptionsPage: React.FC = () => {
                 leftIcon={<Lock className="w-4 h-4" />}
                 className="w-full sm:w-auto shadow-md"
               >
-                Pay {selectedPlan?.priceFormatted || '$29.00'} &amp; Confirm
+                Pay {selectedPlan ? formatPlanPrice(selectedPlan) : ''} with PayHere
               </Button>
             </div>
           </form>

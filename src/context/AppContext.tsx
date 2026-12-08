@@ -39,6 +39,7 @@ import {
   initialSettings,
 } from './fixtures';
 import { supabaseService } from '../services/supabaseService';
+import { notifyCustomer } from '../services/customerSms';
 import { safeCardRecord } from '../utils/cardPrivacy';
 import { createIsoTimestamp } from '../utils/dateUtils';
 
@@ -152,7 +153,7 @@ interface AppContextType {
   resolveIncident: (incidentId: string, outcomeSummary: string) => void;
 
   // Enquiry workflows
-  submitPublicEnquiry: (name: string, email: string, topic: any, message: string) => Enquiry;
+  submitPublicEnquiry: (name: string, email: string, topic: any, message: string, phone?: string) => Enquiry;
   updateEnquiryStatus: (id: string, status: 'new' | 'in_progress' | 'resolved', notes?: string) => void;
 
   // Settings & Demo Reset
@@ -319,21 +320,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (data && data.length > 0) setVendors(data);
     });
 
-    supabaseService.getPlans().then((data) => {
-      if (data && data.length > 0) {
-        const isModified = localStorage.getItem('we4u_plans_modified') === 'true';
-        if (!isModified) {
-          setPlans(data);
-        } else {
-          setPlans((prev) => {
-            const map = new Map<string, SubscriptionPlan>();
-            data.forEach((p) => map.set(p.id, p));
-            prev.forEach((p) => map.set(p.id, p));
-            return Array.from(map.values());
-          });
-        }
-      }
-    });
+    const syncPlans = () => {
+      supabaseService.getPlans().then((data) => {
+        if (data && data.length > 0) setPlans(data);
+      });
+    };
+    syncPlans();
 
     supabaseService.getBands().then((data) => {
       if (data && data.length > 0) setBands(data);
@@ -381,6 +373,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       syncRegistrations();
       syncIncidents();
       syncActivity();
+      syncPlans();
     }, 8000);
 
     const handleVisibilityChange = () => {
@@ -388,6 +381,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         syncRegistrations();
         syncIncidents();
         syncActivity();
+        syncPlans();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1136,14 +1130,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updatePlan = (id: string, updates: Partial<SubscriptionPlan>) => {
     try {
-      localStorage.setItem('we4u_plans_modified', 'true');
+      localStorage.removeItem('we4u_plans_modified');
     } catch {}
     setPlans((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
     );
-    supabaseService.updatePlan(id, updates);
-    logAction('Plan Configured', `Updated subscription plan ${id}.`, 'plan', id);
-    addToast('success', 'Plan Updated', 'Subscription plan configuration saved.');
+    supabaseService.updatePlan(id, updates).then((errorMessage) => {
+      if (errorMessage) {
+        addToast('error', 'Price not saved', errorMessage);
+        supabaseService.getPlans().then((data) => {
+          if (data && data.length > 0) setPlans(data);
+        });
+        return;
+      }
+      logAction('Plan Configured', `Updated subscription plan ${id}.`, 'plan', id);
+      addToast('success', 'Plan Updated', 'The public site will show this price.');
+    });
   };
 
   const togglePlanActive = (id: string) => {
@@ -1520,6 +1522,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     logAction('Public Found Child Reported', `Public reported band ${report.bandCode} at ${report.voluntaryLocation || 'unknown location'}.`, 'incident', newInc.id);
+    notifyCustomer('contact_received', report.callerContact, report.bandCode);
 
     return {
       success: true,
@@ -1554,6 +1557,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
 
+    if (/\d{9,}/.test(attempt.contactTarget || '')) {
+      notifyCustomer('contact_attempt', attempt.contactTarget, incidentId);
+    }
     supabaseService.logGuardianContactAttempt(incidentId, {
       method: attempt.method,
       contactTarget: attempt.contactTarget,
@@ -1610,7 +1616,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // 10. Enquiries
-  const submitPublicEnquiry = (name: string, email: string, topic: any, message: string): Enquiry => {
+  const submitPublicEnquiry = (name: string, email: string, topic: any, message: string, phone?: string): Enquiry => {
     const newEnq: Enquiry = {
       id: `ENQ-${Date.now()}`,
       name,
@@ -1619,7 +1625,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       message,
       createdAt: createIsoTimestamp(),
       status: 'new',
+      notes: phone?.trim() ? `Mobile: ${phone.trim()}` : undefined,
     };
+    if (phone?.trim()) {
+      notifyCustomer('contact_received', phone.trim(), name);
+    }
     setEnquiries((prev) => [newEnq, ...prev]);
     supabaseService.insertContactMessage(newEnq);
     logAction('Public Enquiry Received', `New enquiry from ${name} on topic: ${topic}.`, 'enquiry', newEnq.id, 'Visitor');

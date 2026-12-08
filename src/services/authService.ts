@@ -46,7 +46,7 @@ export const authService = {
     }
 
     try {
-      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we-4-you.vercel.app/login';
+      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we4u.care/login';
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: params.email.trim(),
@@ -192,7 +192,7 @@ export const authService = {
     }
     const origin = typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost')
       ? window.location.origin
-      : (typeof window !== 'undefined' ? window.location.origin : 'https://we-4-you.vercel.app');
+      : (typeof window !== 'undefined' ? window.location.origin : 'https://we4u.care');
     const redirectTo = `${origin}/reset-password`;
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo,
@@ -220,7 +220,7 @@ export const authService = {
     if (!isSupabaseConfigured) {
       return { error: 'Supabase is not configured.' };
     }
-    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we-4-you.vercel.app/login';
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we4u.care/login';
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: email.trim(),
@@ -272,7 +272,7 @@ export const authService = {
         },
       });
 
-      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we-4-you.vercel.app/login';
+      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'https://we4u.care/login';
 
       const { data: authData, error: authError } = await ephemeralClient.auth.signUp({
         email: params.email.trim(),

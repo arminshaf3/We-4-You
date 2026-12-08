@@ -19,18 +19,19 @@ export const HomePage: React.FC = () => {
   // Contact section state
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [contactError, setContactError] = useState('');
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactName.trim() || !contactEmail.trim() || !contactMessage.trim()) {
+    if (!contactName.trim() || !contactEmail.trim() || !contactPhone.trim() || !contactMessage.trim()) {
       setContactError('Please complete all fields before sending.');
       return;
     }
     setContactError('');
-    submitPublicEnquiry(contactName, contactEmail, 'general_enquiry', contactMessage);
+    submitPublicEnquiry(contactName, contactEmail, 'general_enquiry', contactMessage, contactPhone);
     setContactSubmitted(true);
     addToast('success', 'Message Received', 'Thank you! Our office has received your message (Simulated).');
   };
@@ -372,6 +373,7 @@ export const HomePage: React.FC = () => {
                         setContactSubmitted(false);
                         setContactName('');
                         setContactEmail('');
+                        setContactPhone('');
                         setContactMessage('');
                       }}
                       className="text-xs font-semibold text-navy underline hover:text-navy-light"
@@ -403,6 +405,20 @@ export const HomePage: React.FC = () => {
                         />
                       </div>
 
+                      <div>
+                        <label htmlFor="hp-phone" className="text-sm font-semibold text-navy block mb-1.5">
+                          Mobile number
+                        </label>
+                        <input
+                          id="hp-phone"
+                          type="tel"
+                          required
+                          value={contactPhone}
+                          onChange={(e) => setContactPhone(e.target.value)}
+                          placeholder="07X XXX XXXX"
+                          className="w-full h-12 px-4 text-base rounded-brand border border-border-subtle bg-white text-content-body focus:outline-none focus:ring-2 focus:ring-navy focus:border-navy"
+                        />
+                      </div>
                       <div>
                         <label htmlFor="hp-email" className="text-sm font-semibold text-navy block mb-1.5">
                           Email address

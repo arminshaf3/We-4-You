@@ -12,6 +12,7 @@ export const ContactPage: React.FC = () => {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState<EnquiryTopic>('general_enquiry');
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -19,12 +20,12 @@ export const ContactPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    if (!name.trim() || !email.trim() || !phone.trim() || !message.trim()) {
       setError('Please complete all required fields.');
       return;
     }
     setError('');
-    submitPublicEnquiry(name.trim(), email.trim(), topic, message.trim());
+    submitPublicEnquiry(name.trim(), email.trim(), topic, message.trim(), phone.trim());
     setIsSubmitted(true);
     addToast('success', 'Message Recorded', 'Your message has been submitted to our support team.');
   };
@@ -142,6 +143,7 @@ export const ContactPage: React.FC = () => {
                       setIsSubmitted(false);
                       setName('');
                       setEmail('');
+                      setPhone('');
                       setMessage('');
                     }}
                     variant="outline"
@@ -165,6 +167,17 @@ export const ContactPage: React.FC = () => {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Clara Oswald"
+                        required
+                      />
+                    </FormField>
+
+                    <FormField label="Mobile number" id="c-phone" required hint="We send a confirmation SMS to this number">
+                      <Input
+                        id="c-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="07X XXX XXXX"
                         required
                       />
                     </FormField>

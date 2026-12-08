@@ -113,8 +113,8 @@ export const supabaseService = {
         description: p.description || '',
         durationMonths: p.duration_months,
         priceAmount: Number(p.price || 0),
-        priceFormatted: p.price_formatted || `$${p.price || 0}.00 / yr`,
-        currency: 'USD',
+        priceFormatted: p.price_formatted || '',
+        currency: p.currency || (String(p.price_formatted || '').includes('$') ? 'USD' : 'LKR'),
         isActive: p.is_active ?? true,
         isProvisional: p.is_provisional ?? false,
         features: p.features || ['Emergency call center routing', 'Confidential emergency contacts', 'Waterproof identification band'],
@@ -137,6 +137,7 @@ export const supabaseService = {
         features: plan.features,
         is_active: plan.isActive,
         is_provisional: plan.isProvisional,
+        currency: plan.currency || 'LKR',
       });
       return !error;
     } catch {
@@ -144,23 +145,29 @@ export const supabaseService = {
     }
   },
 
-  async updatePlan(id: string, updates: Partial<SubscriptionPlan>): Promise<boolean> {
-    if (!isSupabaseConfigured) return false;
+  async updatePlan(id: string, updates: Partial<SubscriptionPlan>): Promise<string | null> {
+    if (!isSupabaseConfigured) return 'Supabase is not configured';
     try {
       const payload: any = {};
       if (updates.name !== undefined) payload.name = updates.name;
       if (updates.durationMonths !== undefined) payload.duration_months = updates.durationMonths;
       if (updates.priceAmount !== undefined) payload.price = updates.priceAmount;
       if (updates.priceFormatted !== undefined) payload.price_formatted = updates.priceFormatted;
+      if (updates.currency !== undefined) payload.currency = updates.currency;
       if (updates.description !== undefined) payload.description = updates.description;
       if (updates.features !== undefined) payload.features = updates.features;
       if (updates.isActive !== undefined) payload.is_active = updates.isActive;
       if (updates.isProvisional !== undefined) payload.is_provisional = updates.isProvisional;
 
-      const { error } = await supabase.from('plans').update(payload).eq('id', id);
-      return !error;
-    } catch {
-      return false;
+      let { error } = await supabase.from('plans').update(payload).eq('id', id);
+      if (error && payload.currency && /currency/i.test(error.message)) {
+        delete payload.currency;
+        const retry = await supabase.from('plans').update(payload).eq('id', id);
+        error = retry.error;
+      }
+      return error ? error.message : null;
+    } catch (err) {
+      return err instanceof Error ? err.message : 'Could not save the plan';
     }
   },
 

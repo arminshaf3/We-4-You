@@ -8,6 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { FormField, Input, Textarea } from '../../components/common/FormField';
 import { useApp } from '../../context/AppContext';
 import { SubscriptionPlan } from '../../types';
+import { formatPlanPrice } from '../../utils/planPrice';
 import { Layers, Edit2, Plus, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 
 export const PlansConfigPage: React.FC = () => {
@@ -53,8 +54,13 @@ export const PlansConfigPage: React.FC = () => {
     updatePlan(selectedPlan.id, {
       name: editName.trim(),
       durationMonths: Number(editMonths),
-      priceFormatted: editPriceStr.trim(),
       priceAmount: Number(editAmount),
+      currency: 'LKR',
+      priceFormatted: formatPlanPrice({
+        priceAmount: Number(editAmount),
+        durationMonths: Number(editMonths),
+        currency: 'LKR',
+      }),
       description: editDesc.trim(),
       isActive: editIsActive,
       isProvisional: editIsProvisional,
@@ -70,9 +76,13 @@ export const PlansConfigPage: React.FC = () => {
     addPlan({
       name: newName.trim(),
       durationMonths: Number(newMonths),
-      priceFormatted: newPriceStr.trim() || `$${newAmount}.00 / yr`,
       priceAmount: Number(newAmount),
-      currency: 'USD',
+      currency: 'LKR',
+      priceFormatted: formatPlanPrice({
+        priceAmount: Number(newAmount),
+        durationMonths: Number(newMonths),
+        currency: 'LKR',
+      }),
       description: newDesc.trim() || 'Comprehensive identification protection coverage.',
       isActive: newIsActive,
       isProvisional: newIsProvisional,
@@ -107,8 +117,8 @@ export const PlansConfigPage: React.FC = () => {
       header: 'Price / Rate',
       render: (p) => (
         <div>
-          <span className="font-semibold text-navy text-xs sm:text-sm block">{p.priceFormatted}</span>
-          <span className="text-[11px] text-content-muted">Amount: ${p.priceAmount.toFixed(2)}</span>
+          <span className="font-semibold text-navy text-xs sm:text-sm block">{formatPlanPrice(p)}</span>
+          <span className="text-[11px] text-content-muted">Charged: {(p.currency || 'LKR')} {p.priceAmount.toFixed(2)}</span>
           {p.isProvisional && (
             <span className="text-[10px] uppercase font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded ml-1.5 inline-block">
               Provisional
@@ -229,7 +239,7 @@ export const PlansConfigPage: React.FC = () => {
               />
             </FormField>
 
-            <FormField label="Price Amount ($ USD)" required>
+            <FormField label="Price Amount (LKR)" required>
               <Input
                 type="number"
                 step="0.01"
@@ -318,7 +328,7 @@ export const PlansConfigPage: React.FC = () => {
               />
             </FormField>
 
-            <FormField label="Price Amount ($ USD)" required>
+            <FormField label="Price Amount (LKR)" required>
               <Input
                 type="number"
                 step="0.01"

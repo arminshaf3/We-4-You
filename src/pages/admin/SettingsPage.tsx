@@ -7,6 +7,7 @@ import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../context/AppContext';
 import { SubscriptionPlan } from '../../types';
 import { cleanAndResolveImageUrl, extractImageFromClipboard } from '../../utils/imageUtils';
+import { formatPlanPrice } from '../../utils/planPrice';
 import {
   Settings,
   Save,
@@ -57,9 +58,9 @@ const HERO_PRESETS = [
     description: 'Caring elderly couple walking outdoors with peace of mind',
   },
   {
-    name: 'Youth & Child Safety',
+    name: 'Families & Everyday Wear',
     url: 'https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?auto=format&fit=crop&w=1600&q=80',
-    description: 'Happy child playing safely outdoors in public park',
+    description: 'Anyone can wear the band — children, adults, and seniors',
   },
   {
     name: 'Active Sports & Athletes',
@@ -108,9 +109,9 @@ const SHOWCASE_PRESETS = [
     description: 'Ergonomic fitness and outdoor activity wristwear',
   },
   {
-    name: 'Child Safety Wearables',
+    name: 'Everyday Identification Bands',
     url: 'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=1600&q=80',
-    description: 'Comfortable lightweight identification bands for young children',
+    description: 'Comfortable lightweight identification bands for every age',
   },
 ];
 
@@ -227,16 +228,22 @@ export const SettingsPage: React.FC = () => {
   const handleOpenQuickPlanEdit = (plan: SubscriptionPlan) => {
     setSelectedPlanToEdit(plan);
     setQuickPlanPrice(plan.priceAmount);
-    setQuickPlanFormatted(plan.priceFormatted);
+    setQuickPlanFormatted(formatPlanPrice(plan));
   };
 
   const handleSaveQuickPlan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlanToEdit) return;
 
+    const nextPrice = formatPlanPrice({
+      priceAmount: Number(quickPlanPrice),
+      durationMonths: selectedPlanToEdit.durationMonths,
+      currency: 'LKR',
+    });
     updatePlan(selectedPlanToEdit.id, {
       priceAmount: Number(quickPlanPrice),
-      priceFormatted: quickPlanFormatted.trim(),
+      priceFormatted: nextPrice,
+      currency: 'LKR',
     });
 
     setSelectedPlanToEdit(null);
@@ -937,7 +944,7 @@ export const SettingsPage: React.FC = () => {
 
                   <div className="flex items-center gap-3 self-end sm:self-center">
                     <div className="text-right">
-                      <span className="font-bold text-navy text-sm block font-mono">{p.priceFormatted}</span>
+                      <span className="font-bold text-navy text-sm block font-mono">{formatPlanPrice(p)}</span>
                       <span className="text-3xs text-content-muted block">${p.priceAmount.toFixed(2)} USD</span>
                     </div>
 
@@ -1496,7 +1503,7 @@ export const SettingsPage: React.FC = () => {
               <div><strong>Coverage Duration:</strong> {selectedPlanToEdit.durationMonths} Months</div>
             </div>
 
-            <FormField label="Price Amount ($ USD)" required hint="Numeric value used in checkout and payment calculations">
+            <FormField label="Price Amount (LKR)" required hint="This amount is what the public subscriptions page and PayHere checkout use">
               <Input
                 type="number"
                 step="0.01"
@@ -1506,18 +1513,20 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   setQuickPlanPrice(val);
-                  setQuickPlanFormatted(`$${val.toFixed(2)} / ${selectedPlanToEdit.durationMonths === 12 ? 'year' : `${selectedPlanToEdit.durationMonths / 12} years`}`);
+                  setQuickPlanFormatted(formatPlanPrice({
+                    priceAmount: val,
+                    durationMonths: selectedPlanToEdit.durationMonths,
+                    currency: 'LKR',
+                  }));
                 }}
               />
             </FormField>
 
-            <FormField label="Display Price Formatted" required hint="Display string shown on public website and selection dropdowns">
+            <FormField label="Price shown on the website" hint="Updates automatically from the amount above">
               <Input
                 type="text"
-                required
+                readOnly
                 value={quickPlanFormatted}
-                onChange={(e) => setQuickPlanFormatted(e.target.value)}
-                placeholder="e.g. $29.00 / year"
               />
             </FormField>
 

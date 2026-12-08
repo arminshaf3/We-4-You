@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /reset-password
+
+Host: https://we4u.care
+Sitemap: https://we4u.care/sitemap.xml

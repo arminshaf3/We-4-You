@@ -9,8 +9,9 @@ export function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('Origin') || '';
   const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   const vercel = /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
+  const care = /^https:\/\/(www\.)?we4u\.care$/.test(origin);
   const listed = ALLOWED_ORIGINS.includes(origin);
-  const allow = origin && (local || vercel || listed) ? origin : ALLOWED_ORIGINS[0] || 'https://we-4-you.vercel.app';
+  const allow = origin && (local || vercel || care || listed) ? origin : ALLOWED_ORIGINS[0] || 'https://we4u.care';
 
   return {
     'Access-Control-Allow-Origin': allow,
