@@ -1503,7 +1503,7 @@ export const SettingsPage: React.FC = () => {
               <div><strong>Coverage Duration:</strong> {selectedPlanToEdit.durationMonths} Months</div>
             </div>
 
-            <FormField label="Price Amount (LKR)" required hint="This amount is what the public subscriptions page and PayHere checkout use">
+            <FormField label="Price Amount (LKR)" required hint="Used on public pages and PayHere. Live PayHere requires at least LKR 20.00.">
               <Input
                 type="number"
                 step="0.01"
