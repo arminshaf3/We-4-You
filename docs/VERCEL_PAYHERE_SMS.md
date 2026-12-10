@@ -30,12 +30,12 @@ Payment and SMS no longer need Supabase Edge Functions. After this deploy, set s
 
 ## Endpoints after deploy
 
-API handlers are CommonJS (`.cjs`) so they work with this Vite `"type": "module"` app on Vercel.
+API handlers are ESM (`.js`) under `/api`. Vercel only registers those as serverless functions for this project — `.cjs` routes previously returned `404 NOT_FOUND`.
 
 - `POST /api/payhere-start` — builds signed PayHere checkout (secret stays on server)
 - `POST /api/payhere-notify` — PayHere server callback + payment SMS
 - `POST /api/send-customer-sms` — registration / contact SMS
 
-After merging, open Vercel Deployments and confirm the latest Production deploy succeeded. Then test `https://www.we4u.care/api/payhere-start` with a POST; it should return JSON, not `FUNCTION_INVOCATION_FAILED`.
+After merging, open Vercel Deployments and confirm the latest Production deploy succeeded. Then test `https://www.we4u.care/api/payhere-start` with a POST; it should return JSON (missing env vars is OK), not a Vercel `404 NOT_FOUND` HTML page.
 
 In PayHere Integrations, allow domain `we4u.care` and `www.we4u.care`. Notify URL used by the app: `https://www.we4u.care/api/payhere-notify`.

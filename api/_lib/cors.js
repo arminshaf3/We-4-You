@@ -7,7 +7,7 @@ const ALLOWED = new Set([
     .filter(Boolean),
 ]);
 
-function applyCors(req, res) {
+export function applyCors(req, res) {
   const origin = (req.headers && req.headers.origin) || '';
   const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   const vercel = /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
@@ -17,5 +17,3 @@ function applyCors(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type, apikey, x-client-info');
   res.setHeader('Vary', 'Origin');
 }
-
-module.exports = { applyCors };

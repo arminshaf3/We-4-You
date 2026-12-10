@@ -1,15 +1,15 @@
-const { applyCors } = require('./_lib/cors.cjs');
-const {
+import { applyCors } from './_lib/cors.js';
+import {
   checkoutHash,
   checkoutUrl,
   formatPayHereAmount,
   payhereConfigured,
   payhereMissing,
   publicSiteUrl,
-} = require('./_lib/payhere.cjs');
-const { supabaseRest } = require('./_lib/supabaseAdmin.cjs');
+} from './_lib/payhere.js';
+import { supabaseRest } from './_lib/supabaseAdmin.js';
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   applyCors(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -67,9 +67,7 @@ module.exports = async function handler(req, res) {
           notes: `PayHere|phone=${phone}|email=${email}|band=${bandCode}|plan=${planId}`,
         }),
       });
-    } catch (_) {
-      // Checkout can still open without a payment row.
-    }
+    } catch (_) {}
 
     return res.status(200).json({
       configured: true,
@@ -99,4 +97,4 @@ module.exports = async function handler(req, res) {
     const message = err instanceof Error ? err.message : 'Could not start PayHere checkout';
     return res.status(500).json({ error: message });
   }
-};
+}
