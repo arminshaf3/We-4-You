@@ -385,20 +385,34 @@ export const RegisterPage: React.FC = () => {
     if (!bandCode.trim()) {
       newErrors.bandCode = 'Printed band reference code is required.';
     } else {
-      const raw = bandCode.trim().replace(/[\s-]/g, '').toUpperCase();
-      const duplicate = registrations.find(
-        (r) => r.bandCode.replace(/[\s-]/g, '').toUpperCase() === raw &&
-               (r.status === 'pending_verification' || r.status === 'approved')
-      );
+      const raw = bandCode.trim().replace(/[^A-Z0-9]/g, '').toUpperCase();
+      const live = supabaseService.isConfigured
+        && remoteBand
+        && remoteBand.status !== 'lookup_failed'
+        && remoteBand.queriedCode === raw
+        ? remoteBand
+        : null;
 
-      if (duplicate) {
-        newErrors.bandCode = `Band "${bandCode.toUpperCase()}" already has an active registration (#${duplicate.referenceNumber}).`;
-      } else {
+      if (supabaseService.isConfigured && !live) {
+        newErrors.bandCode = 'Still checking this band against inventory. Wait a moment, then continue.';
+      } else if (live && !live.found) {
+        newErrors.bandCode = `Band reference "${bandCode.toUpperCase()}" was not found in our inventory.`;
+      } else if (live && (live.alreadyRegistered || live.status === 'assigned')) {
+        newErrors.bandCode = `Band "${live.referenceCode || bandCode.toUpperCase()}" is already registered.`;
+      } else if (live && (!live.assignable || live.status !== 'available')) {
+        newErrors.bandCode = `Band "${live.referenceCode || bandCode.toUpperCase()}" is marked as ${live.status || 'unavailable'} and cannot be registered.`;
+      } else if (!live) {
+        const duplicate = registrations.find(
+          (r) => r.bandCode.replace(/[^A-Z0-9]/g, '').toUpperCase() === raw &&
+                 (r.status === 'pending_verification' || r.status === 'approved')
+        );
         const existingBand = bands.find(
-          (b) => b.referenceCode.replace(/[\s-]/g, '').toUpperCase() === raw
+          (b) => b.referenceCode.replace(/[^A-Z0-9]/g, '').toUpperCase() === raw
         );
 
-        if (!existingBand) {
+        if (duplicate) {
+          newErrors.bandCode = `Band "${bandCode.toUpperCase()}" already has an active registration (#${duplicate.referenceNumber}).`;
+        } else if (!existingBand) {
           newErrors.bandCode = `Band reference "${bandCode.toUpperCase()}" was not found in our inventory.`;
         } else if (existingBand.status === 'assigned' || existingBand.childId) {
           newErrors.bandCode = `Band "${existingBand.referenceCode}" is already assigned to an active wearer.`;
