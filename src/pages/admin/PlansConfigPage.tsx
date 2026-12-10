@@ -12,7 +12,7 @@ import { formatPlanPrice } from '../../utils/planPrice';
 import { Layers, Edit2, Plus, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 
 export const PlansConfigPage: React.FC = () => {
-  const { plans, addPlan, updatePlan, togglePlanActive } = useApp();
+  const { plans, addPlan, updatePlan, togglePlanActive, addToast } = useApp();
 
   // Edit Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -50,6 +50,10 @@ export const PlansConfigPage: React.FC = () => {
   const handleSavePlan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlan) return;
+    if (Number(editAmount) < 20) {
+      addToast('error', 'Price too low', 'PayHere requires at least LKR 20.00 for live card payments.');
+      return;
+    }
 
     updatePlan(selectedPlan.id, {
       name: editName.trim(),
@@ -72,6 +76,10 @@ export const PlansConfigPage: React.FC = () => {
   const handleCreatePlan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
+    if (Number(newAmount) < 20) {
+      addToast('error', 'Price too low', 'PayHere requires at least LKR 20.00 for live card payments.');
+      return;
+    }
 
     addPlan({
       name: newName.trim(),
@@ -239,10 +247,11 @@ export const PlansConfigPage: React.FC = () => {
               />
             </FormField>
 
-            <FormField label="Price Amount (LKR)" required>
+            <FormField label="Price Amount (LKR)" required hint="PayHere live checkout requires at least LKR 20.00">
               <Input
                 type="number"
                 step="0.01"
+                min={20}
                 required
                 value={newAmount}
                 onChange={(e) => {
@@ -328,10 +337,11 @@ export const PlansConfigPage: React.FC = () => {
               />
             </FormField>
 
-            <FormField label="Price Amount (LKR)" required>
+            <FormField label="Price Amount (LKR)" required hint="PayHere live checkout requires at least LKR 20.00">
               <Input
                 type="number"
                 step="0.01"
+                min={20}
                 required
                 value={editAmount}
                 onChange={(e) => setEditAmount(Number(e.target.value))}

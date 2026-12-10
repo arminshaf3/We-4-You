@@ -39,3 +39,5 @@ API handlers are ESM (`.js`) under `/api`. Vercel only registers those as server
 After merging, open Vercel Deployments and confirm the latest Production deploy succeeded. Then test `https://www.we4u.care/api/payhere-start` with a POST; it should return JSON (missing env vars is OK), not a Vercel `404 NOT_FOUND` HTML page.
 
 In PayHere Integrations, allow domain `we4u.care` and `www.we4u.care`. Notify URL used by the app: `https://www.we4u.care/api/payhere-notify`.
+
+Live PayHere rejects amounts below **LKR 20.00**. Keep every active plan at 20.00 or higher (a LKR 10.00 test price will open PayHere then fail with a merchant minimum-amount error).

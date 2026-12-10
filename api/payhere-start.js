@@ -41,12 +41,23 @@ export default async function handler(req, res) {
     const planRes = await supabaseRest(`plans?id=eq.${encodeURIComponent(planId)}&select=*&limit=1`);
     const plans = await planRes.json();
     const plan = Array.isArray(plans) ? plans[0] : null;
-    if (!planRes.ok || !plan || plan.is_active === false) {
-      return res.status(400).json({ error: 'That subscription plan is not available.' });
+    if (!planRes.ok) {
+      return res.status(502).json({
+        error: 'Could not load subscription plans from Supabase. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or VITE_SUPABASE_*) on Vercel.',
+        status: planRes.status,
+      });
+    }
+    if (!plan || plan.is_active === false) {
+      return res.status(400).json({ error: `That subscription plan is not available (${planId}).` });
     }
 
     const amount = formatPayHereAmount(Number(plan.price || 0));
     const currency = String(plan.currency || 'LKR').toUpperCase() === 'USD' ? 'USD' : 'LKR';
+    if (currency === 'LKR' && Number(amount) < 20) {
+      return res.status(400).json({
+        error: `PayHere requires at least LKR 20.00. This plan is LKR ${amount}. Raise the plan price in Admin → Plans, then try again.`,
+      });
+    }
     const orderId = `PH-${Date.now()}`;
     const merchantId = process.env.PAYHERE_MERCHANT_ID || '';
     const site = publicSiteUrl();
