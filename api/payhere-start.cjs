@@ -1,16 +1,15 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { applyCors } from './_lib/cors';
-import {
+const { applyCors } = require('./_lib/cors.cjs');
+const {
   checkoutHash,
   checkoutUrl,
   formatPayHereAmount,
   payhereConfigured,
   payhereMissing,
   publicSiteUrl,
-} from './_lib/payhere';
-import { supabaseRest } from './_lib/supabaseAdmin';
+} = require('./_lib/payhere.cjs');
+const { supabaseRest } = require('./_lib/supabaseAdmin.cjs');
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+module.exports = async function handler(req, res) {
   applyCors(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -51,7 +50,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const orderId = `PH-${Date.now()}`;
     const merchantId = process.env.PAYHERE_MERCHANT_ID || '';
     const site = publicSiteUrl();
-    const notifyUrl = `${site}/api/payhere-notify`;
 
     try {
       await supabaseRest('payments', {
@@ -69,8 +67,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           notes: `PayHere|phone=${phone}|email=${email}|band=${bandCode}|plan=${planId}`,
         }),
       });
-    } catch {
-      // Checkout can still open; payment row may need service-role key on Vercel.
+    } catch (_) {
+      // Checkout can still open without a payment row.
     }
 
     return res.status(200).json({
@@ -80,7 +78,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         merchant_id: merchantId,
         return_url: `${site}/registration/confirmation?payment=return&order=${orderId}`,
         cancel_url: `${site}/subscriptions?payment=cancelled`,
-        notify_url: notifyUrl,
+        notify_url: `${site}/api/payhere-notify`,
         first_name: firstName,
         last_name: lastName,
         email,
@@ -101,4 +99,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = err instanceof Error ? err.message : 'Could not start PayHere checkout';
     return res.status(500).json({ error: message });
   }
-}
+};

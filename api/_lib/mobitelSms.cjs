@@ -1,6 +1,6 @@
 const ESMS_URL = 'http://smeapps.mobitel.lk:8585/EnterpriseSMSV3/EnterpriseSMSWS';
 
-const RESPONSE_CODES: Record<string, string> = {
+const RESPONSE_CODES = {
   '200': 'Message sent OK',
   '151': 'Invalid session',
   '152': 'Session is still in use for the previous request',
@@ -22,7 +22,7 @@ const RESPONSE_CODES: Record<string, string> = {
   '175': 'Deprecated method',
 };
 
-export function toMobitelMsisdn(input: string): string | null {
+function toMobitelMsisdn(input) {
   const digits = String(input || '').replace(/\D/g, '');
   if (!digits) return null;
   if (digits.startsWith('94') && digits.length >= 11) return digits;
@@ -31,7 +31,7 @@ export function toMobitelMsisdn(input: string): string | null {
   return null;
 }
 
-function xmlEscape(value: string): string {
+function xmlEscape(value) {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -39,7 +39,7 @@ function xmlEscape(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function envelope(body: string): string {
+function envelope(body) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://ws.esms.mobitel.lk/">
   <soapenv:Header/>
@@ -47,7 +47,7 @@ function envelope(body: string): string {
 </soapenv:Envelope>`;
 }
 
-async function soapCall(body: string): Promise<string> {
+async function soapCall(body) {
   const response = await fetch(ESMS_URL, {
     method: 'POST',
     headers: {
@@ -61,18 +61,18 @@ async function soapCall(body: string): Promise<string> {
     throw new Error(`Mobitel ESMS HTTP ${response.status}`);
   }
   if (/faultstring/i.test(text)) {
-    const fault = text.match(/<faultstring[^>]*>([\s\S]*?)<\/faultstring>/i)?.[1]?.trim();
-    throw new Error(fault || 'Mobitel ESMS SOAP fault');
+    const fault = (text.match(/<faultstring[^>]*>([\s\S]*?)<\/faultstring>/i) || [])[1];
+    throw new Error((fault && fault.trim()) || 'Mobitel ESMS SOAP fault');
   }
   return text;
 }
 
-function firstTag(xml: string, tag: string): string {
+function firstTag(xml, tag) {
   const match = xml.match(new RegExp(`<(?:\\w+:)?${tag}[^>]*>([\\s\\S]*?)</(?:\\w+:)?${tag}>`, 'i'));
   return match ? match[1].trim() : '';
 }
 
-export async function sendMobitelSms(rawPhone: string, message: string): Promise<{ ok: boolean; code?: string; detail: string }> {
+async function sendMobitelSms(rawPhone, message) {
   const username = process.env.MOBITEL_ESMS_USERNAME || '';
   const password = process.env.MOBITEL_ESMS_PASSWORD || '';
   const alias = process.env.MOBITEL_ESMS_ALIAS || '';
@@ -117,3 +117,5 @@ export async function sendMobitelSms(rawPhone: string, message: string): Promise
     await soapCall(`<ws:closeSession><session><sessionId>${xmlEscape(sessionId)}</sessionId></session></ws:closeSession>`).catch(() => {});
   }
 }
+
+module.exports = { sendMobitelSms, toMobitelMsisdn };

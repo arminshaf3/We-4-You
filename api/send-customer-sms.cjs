@@ -1,10 +1,9 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { applyCors } from './_lib/cors';
-import { sendMobitelSms } from './_lib/mobitelSms';
+const { applyCors } = require('./_lib/cors.cjs');
+const { sendMobitelSms } = require('./_lib/mobitelSms.cjs');
 
 const EVENTS = new Set(['subscription_paid', 'band_purchased', 'device_registered', 'contact_received', 'contact_attempt']);
 
-function messageFor(event: string, reference: string): string {
+function messageFor(event, reference) {
   const ref = reference ? ` Ref ${reference}.` : '';
   switch (event) {
     case 'subscription_paid':
@@ -20,7 +19,7 @@ function messageFor(event: string, reference: string): string {
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+module.exports = async function handler(req, res) {
   applyCors(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -40,4 +39,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = err instanceof Error ? err.message : 'SMS failed';
     return res.status(500).json({ ok: false, detail: message });
   }
-}
+};
