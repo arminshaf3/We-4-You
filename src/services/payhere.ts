@@ -1,5 +1,3 @@
-import { supabase } from '../lib/supabase';
-
 export interface PayHereStartInput {
   planId: string;
   firstName: string;
@@ -13,13 +11,25 @@ export interface PayHereStartInput {
 }
 
 export async function startPayHereCheckout(input: PayHereStartInput): Promise<void> {
-  const { data, error } = await supabase.functions.invoke('payhere-start', { body: input });
-  if (error) {
-    throw new Error(error.message || 'Could not reach the payment service');
+  const response = await fetch('/api/payhere-start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  let data: any = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(data?.error || 'Could not reach the payment service');
   }
   if (!data?.configured) {
     const missing = Array.isArray(data?.missing) ? data.missing.join(', ') : 'PayHere merchant details';
-    throw new Error(`PayHere is not ready yet. Add ${missing} in the Supabase function secrets, then try again.`);
+    throw new Error(`PayHere is not ready yet. Add ${missing} in Vercel Environment Variables, then redeploy.`);
   }
   if (!data.checkoutUrl || !data.fields) {
     throw new Error(data?.error || 'PayHere did not return a checkout session');
