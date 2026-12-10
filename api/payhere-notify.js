@@ -1,6 +1,6 @@
-const { notificationHash } = require('./_lib/payhere.cjs');
-const { sendMobitelSms } = require('./_lib/mobitelSms.cjs');
-const { supabaseRest } = require('./_lib/supabaseAdmin.cjs');
+import { notificationHash } from './_lib/payhere.js';
+import { sendMobitelSms } from './_lib/mobitelSms.js';
+import { supabaseRest } from './_lib/supabaseAdmin.js';
 
 function noteValue(notes, key) {
   const match = String(notes || '').match(new RegExp(`${key}=([^|]*)`));
@@ -21,7 +21,7 @@ function readForm(req) {
   return {};
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).send('method not allowed');
 
@@ -76,9 +76,7 @@ module.exports = async function handler(req, res) {
           });
         }
       }
-    } catch (_) {
-      // Signature already verified; SMS can still go out.
-    }
+    } catch (_) {}
 
     if (paid) {
       const phone = noteValue(notes, 'phone') || form.custom_1 || '';
@@ -96,4 +94,4 @@ module.exports = async function handler(req, res) {
     const message = err instanceof Error ? err.message : 'notify failed';
     return res.status(500).send(message);
   }
-};
+}

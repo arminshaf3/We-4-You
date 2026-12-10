@@ -22,7 +22,7 @@ const RESPONSE_CODES = {
   '175': 'Deprecated method',
 };
 
-function toMobitelMsisdn(input) {
+export function toMobitelMsisdn(input) {
   const digits = String(input || '').replace(/\D/g, '');
   if (!digits) return null;
   if (digits.startsWith('94') && digits.length >= 11) return digits;
@@ -72,7 +72,7 @@ function firstTag(xml, tag) {
   return match ? match[1].trim() : '';
 }
 
-async function sendMobitelSms(rawPhone, message) {
+export async function sendMobitelSms(rawPhone, message) {
   const username = process.env.MOBITEL_ESMS_USERNAME || '';
   const password = process.env.MOBITEL_ESMS_PASSWORD || '';
   const alias = process.env.MOBITEL_ESMS_ALIAS || '';
@@ -117,5 +117,3 @@ async function sendMobitelSms(rawPhone, message) {
     await soapCall(`<ws:closeSession><session><sessionId>${xmlEscape(sessionId)}</sessionId></session></ws:closeSession>`).catch(() => {});
   }
 }
-
-module.exports = { sendMobitelSms, toMobitelMsisdn };

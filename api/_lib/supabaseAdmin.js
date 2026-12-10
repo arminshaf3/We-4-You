@@ -12,7 +12,7 @@ function supabaseKey() {
   );
 }
 
-async function supabaseRest(path, init = {}) {
+export async function supabaseRest(path, init = {}) {
   const url = supabaseUrl();
   const key = supabaseKey();
   if (!url || !key) {
@@ -30,5 +30,3 @@ async function supabaseRest(path, init = {}) {
     headers,
   });
 }
-
-module.exports = { supabaseRest };
