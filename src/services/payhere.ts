@@ -25,7 +25,7 @@ export async function startPayHereCheckout(input: PayHereStartInput): Promise<vo
   }
 
   if (!response.ok) {
-    throw new Error(data?.error || 'Could not reach the payment service');
+    throw new Error(data?.error || `Payment service error (${response.status}). Redeploy Vercel after setting PayHere env vars.`);
   }
   if (!data?.configured) {
     const missing = Array.isArray(data?.missing) ? data.missing.join(', ') : 'PayHere merchant details';

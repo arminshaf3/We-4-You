@@ -1,17 +1,16 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { notificationHash } from './_lib/payhere';
-import { sendMobitelSms } from './_lib/mobitelSms';
-import { supabaseRest } from './_lib/supabaseAdmin';
+const { notificationHash } = require('./_lib/payhere.cjs');
+const { sendMobitelSms } = require('./_lib/mobitelSms.cjs');
+const { supabaseRest } = require('./_lib/supabaseAdmin.cjs');
 
-function noteValue(notes: string, key: string): string {
+function noteValue(notes, key) {
   const match = String(notes || '').match(new RegExp(`${key}=([^|]*)`));
   return match ? decodeURIComponent(match[1]) : '';
 }
 
-function readForm(req: VercelRequest): Record<string, string> {
+function readForm(req) {
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
-    const out: Record<string, string> = {};
-    for (const [key, value] of Object.entries(req.body as Record<string, unknown>)) {
+    const out = {};
+    for (const [key, value] of Object.entries(req.body)) {
       out[key] = Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
     }
     return out;
@@ -22,11 +21,7 @@ function readForm(req: VercelRequest): Record<string, string> {
   return {};
 }
 
-export const config = {
-  api: { bodyParser: true },
-};
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).send('method not allowed');
 
@@ -57,9 +52,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       const rows = await existingRes.json();
       const payment = Array.isArray(rows) ? rows[0] : null;
-      notes = payment?.notes || '';
+      notes = (payment && payment.notes) || '';
 
-      if (payment?.id) {
+      if (payment && payment.id) {
         await supabaseRest(`payments?id=eq.${encodeURIComponent(payment.id)}`, {
           method: 'PATCH',
           headers: { Prefer: 'return=minimal' },
@@ -81,7 +76,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           });
         }
       }
-    } catch {
+    } catch (_) {
       // Signature already verified; SMS can still go out.
     }
 
@@ -101,4 +96,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = err instanceof Error ? err.message : 'notify failed';
     return res.status(500).send(message);
   }
-}
+};
