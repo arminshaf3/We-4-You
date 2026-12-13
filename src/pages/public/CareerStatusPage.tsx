@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
@@ -130,6 +130,12 @@ export const CareerStatusPage: React.FC = () => {
                       Your {APPLICATION_FEE_LABEL} fee is confirmed and your application is now with our team. We have sent an SMS from WE 4 U.
                       We will contact you if you are shortlisted.
                     </p>
+                    <Link
+                      to={`/careers/invoice?ref=${encodeURIComponent(data.reference)}&t=${encodeURIComponent(token)}`}
+                      className="inline-block mt-3 text-sm font-semibold text-navy underline"
+                    >
+                      View / print your invoice
+                    </Link>
                   </div>
                 </div>
               )}

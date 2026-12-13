@@ -1,14 +1,15 @@
 import { applyCors } from './_lib/cors.js';
-import { sendMobitelSms } from './_lib/mobitelSms.js';
 import {
   CareersError,
   clean,
   cleanLong,
+  deliverSms,
   parseBody,
   patchApplication,
   requireStaff,
   restJson,
   smsPaidText,
+  smsReceiptText,
   smsRejectedText,
 } from './_lib/careers.js';
 
@@ -44,8 +45,9 @@ export default async function handler(req, res) {
         verified_by: staff.email || staff.id,
         admin_notes: note ? `${row.admin_notes ? `${row.admin_notes}\n` : ''}${note}` : row.admin_notes,
       });
-      const sms = await sendMobitelSms(row.phone, smsPaidText(row.reference, row.job_title)).catch(() => ({ ok: false }));
-      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok) });
+      const paidRow = { ...row, payment_status: 'paid' };
+      const sms = await deliverSms(paidRow, smsPaidText(paidRow), 'payment verified');
+      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
     }
 
     if (action === 'reject_payment') {
@@ -58,8 +60,27 @@ export default async function handler(req, res) {
         verified_by: staff.email || staff.id,
         admin_notes: note ? `${row.admin_notes ? `${row.admin_notes}\n` : ''}Receipt rejected: ${note}` : row.admin_notes,
       });
-      const sms = await sendMobitelSms(row.phone, smsRejectedText(row.reference, row.access_token)).catch(() => ({ ok: false }));
-      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok) });
+      const sms = await deliverSms(row, smsRejectedText(row.reference, row.access_token), 'receipt rejected');
+      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
+    }
+
+    if (action === 'resend_sms') {
+      let text;
+      let kind;
+      if (row.payment_status === 'paid') {
+        text = smsPaidText(row);
+        kind = 'payment confirmed (resent)';
+      } else if (row.payment_status === 'under_review') {
+        text = smsReceiptText(row.reference);
+        kind = 'receipt received (resent)';
+      } else if (row.payment_status === 'rejected') {
+        text = smsRejectedText(row.reference, row.access_token);
+        kind = 'receipt rejected (resent)';
+      } else {
+        throw new CareersError('There is nothing to send yet: this application has not been paid or sent a receipt.', 409);
+      }
+      const sms = await deliverSms(row, text, kind);
+      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
     }
 
     throw new CareersError('Unknown action.');

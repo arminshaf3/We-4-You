@@ -1,4 +1,10 @@
-const ESMS_URL = 'http://smeapps.mobitel.lk:8585/EnterpriseSMSV3/EnterpriseSMSWS';
+// Mobitel serves ESMS from this HTTPS gateway (its ?wsdl lists this address). The old
+// http://smeapps.mobitel.lk:8585 address sits behind a firewall and answers 404, so SMS never left.
+const DEFAULT_ESMS_URL = 'https://msmsenterpriseapi.mobitel.lk/EnterpriseSMSV3/EnterpriseSMSWS.php';
+
+function esmsUrl() {
+  return (process.env.MOBITEL_ESMS_URL || DEFAULT_ESMS_URL).trim();
+}
 
 const RESPONSE_CODES = {
   '200': 'Message sent OK',
@@ -48,7 +54,8 @@ function envelope(body) {
 }
 
 async function soapCall(body) {
-  const response = await fetch(ESMS_URL, {
+  const response = await fetch(esmsUrl(), {
+    signal: AbortSignal.timeout(20000),
     method: 'POST',
     headers: {
       'Content-Type': 'text/xml; charset=utf-8',
@@ -72,32 +79,22 @@ function firstTag(xml, tag) {
   return match ? match[1].trim() : '';
 }
 
-export async function sendMobitelSms(rawPhone, message) {
-  const username = process.env.MOBITEL_ESMS_USERNAME || '';
-  const password = process.env.MOBITEL_ESMS_PASSWORD || '';
-  // Approved sender mask (alias) on the Mobitel account is "WE 4 U".
-  const alias = (process.env.MOBITEL_ESMS_ALIAS || 'WE 4 U').trim();
-  if (!username || !password || !alias) {
-    return { ok: false, detail: 'Mobitel SMS is not configured on Vercel' };
+
+function aliasCandidates() {
+  // MOBITEL_ESMS_ALIAS may hold one name or several separated by "|" (tried in order if Mobitel says "Invalid alias").
+  const configured = (process.env.MOBITEL_ESMS_ALIAS || 'WE 4 U')
+    .split('|')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const out = [];
+  for (const name of [...configured, 'WE 4 U', 'WE4U', 'We 4 U']) {
+    if (!out.includes(name)) out.push(name);
   }
+  return out;
+}
 
-  const msisdn = toMobitelMsisdn(rawPhone);
-  if (!msisdn) {
-    return { ok: false, detail: 'Phone number must be a Sri Lankan mobile number' };
-  }
-
-  const text = message.replace(/[{}\[\]\\^|~]/g, ' ').trim().slice(0, 160);
-  if (!text) return { ok: false, detail: 'Message is empty' };
-
-  const userXml = `<id></id><username>${xmlEscape(username)}</username><password>${xmlEscape(password)}</password><customer></customer>`;
-  const sessionXml = await soapCall(`<ws:createSession><user>${userXml}</user></ws:createSession>`);
-  const sessionId = firstTag(sessionXml, 'sessionId') || firstTag(sessionXml, 'return');
-  if (!sessionId || sessionId.includes('<')) {
-    return { ok: false, detail: 'Mobitel login did not return a session' };
-  }
-
-  try {
-    const sentXml = await soapCall(`
+async function sendOnce(sessionId, msisdn, text, alias) {
+  const sentXml = await soapCall(`
       <ws:sendMessages>
         <session>
           <sessionId>${xmlEscape(sessionId)}</sessionId>
@@ -110,11 +107,57 @@ export async function sendMobitelSms(rawPhone, message) {
           <messageType>0</messageType>
         </smsMessage>
       </ws:sendMessages>`);
+  const code = firstTag(sentXml, 'return');
+  return { code, detail: RESPONSE_CODES[code] || `Mobitel response ${code || 'unknown'}` };
+}
 
-    const code = firstTag(sentXml, 'return');
-    const detail = RESPONSE_CODES[code] || `Mobitel response ${code || 'unknown'}`;
-    return { ok: code === '200', code, detail };
+/**
+ * Sends one SMS. Never throws: always resolves to { ok, code?, detail, alias? } so callers can
+ * store the real reason when a message does not go out.
+ */
+export async function sendMobitelSms(rawPhone, message) {
+  const username = process.env.MOBITEL_ESMS_USERNAME || '';
+  const password = process.env.MOBITEL_ESMS_PASSWORD || '';
+  if (!username || !password) {
+    return { ok: false, detail: 'Mobitel SMS is not configured on Vercel (username/password missing)' };
+  }
+
+  const msisdn = toMobitelMsisdn(rawPhone);
+  if (!msisdn) {
+    return { ok: false, detail: 'Phone number must be a Sri Lankan mobile number' };
+  }
+
+  const text = String(message || '').replace(/[{}\[\]\\^|~]/g, ' ').trim().slice(0, 160);
+  if (!text) return { ok: false, detail: 'Message is empty' };
+
+  let sessionId = '';
+  try {
+    const userXml = `<username>${xmlEscape(username)}</username><password>${xmlEscape(password)}</password>`;
+    const sessionXml = await soapCall(`<ws:createSession><user>${userXml}</user></ws:createSession>`);
+    sessionId = firstTag(sessionXml, 'sessionId') || firstTag(sessionXml, 'return');
+    if (!sessionId || sessionId.includes('<')) {
+      const result = { ok: false, detail: 'Mobitel login failed (check MOBITEL_ESMS_USERNAME / PASSWORD)' };
+      console.error('[sms]', result.detail);
+      return result;
+    }
+
+    let last = { ok: false, detail: 'No sender alias was tried' };
+    for (const alias of aliasCandidates()) {
+      const sent = await sendOnce(sessionId, msisdn, text, alias);
+      last = { ok: sent.code === '200', code: sent.code, detail: sent.detail, alias };
+      if (last.ok) return last;
+      // Only a bad sender mask is worth retrying with another spelling.
+      if (sent.code !== '169') break;
+    }
+    console.error('[sms] not sent', last.code, last.detail, last.alias);
+    return last;
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Mobitel request failed';
+    console.error('[sms] error', detail);
+    return { ok: false, detail: `Mobitel request failed: ${detail}` };
   } finally {
-    await soapCall(`<ws:closeSession><session><sessionId>${xmlEscape(sessionId)}</sessionId></session></ws:closeSession>`).catch(() => {});
+    if (sessionId) {
+      await soapCall(`<ws:closeSession><session><sessionId>${xmlEscape(sessionId)}</sessionId></session></ws:closeSession>`).catch(() => {});
+    }
   }
 }

@@ -1,9 +1,9 @@
 import { applyCors } from './_lib/cors.js';
-import { sendMobitelSms } from './_lib/mobitelSms.js';
 import {
   CareersError,
   clean,
   decodeFile,
+  deliverSms,
   findApplication,
   makeToken,
   parseBody,
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
       bank_payer_name: clean(body.payerName, 120) || null,
     });
 
-    const sms = await sendMobitelSms(row.phone, smsReceiptText(row.reference)).catch(() => ({ ok: false }));
+    const sms = await deliverSms(row, smsReceiptText(row.reference), 'receipt received');
     return res.status(200).json({ ok: true, reference: row.reference, paymentStatus: 'under_review', smsSent: Boolean(sms.ok) });
   } catch (err) {
     if (err instanceof CareersError) return res.status(err.status).json({ error: err.message });

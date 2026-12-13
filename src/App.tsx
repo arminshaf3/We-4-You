@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
@@ -22,6 +22,7 @@ import { FaqPage } from './pages/public/FaqPage';
 import { CareersPage } from './pages/public/CareersPage';
 import { CareerApplyPage } from './pages/public/CareerApplyPage';
 import { CareerStatusPage } from './pages/public/CareerStatusPage';
+import { CareerInvoicePage } from './pages/public/CareerInvoicePage';
 import { We4uGuidePage } from './pages/public/We4uGuidePage';
 import { ReturnPolicyPage } from './pages/public/ReturnPolicyPage';
 import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage';
@@ -88,6 +89,10 @@ export const App: React.FC = () => {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
+
+            {/* Printable job-application invoice (standalone, linked from the payment SMS) */}
+            <Route path="/i/:ref/:token" element={<CareerInvoicePage />} />
+            <Route path="/careers/invoice" element={<CareerInvoicePage />} />
 
             {/* Admin Login Route (standalone) */}
             <Route path="/admin/login" element={<AdminLoginPage />} />
