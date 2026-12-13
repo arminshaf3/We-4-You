@@ -3,12 +3,12 @@ import {
   CareersError,
   clean,
   cleanLong,
+  deliverPaidSms,
   deliverSms,
   parseBody,
   patchApplication,
   requireStaff,
   restJson,
-  smsPaidText,
   smsReceiptText,
   smsUnpaidText,
   smsRejectedText,
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
         admin_notes: note ? `${row.admin_notes ? `${row.admin_notes}\n` : ''}${note}` : row.admin_notes,
       });
       const paidRow = { ...row, payment_status: 'paid' };
-      const sms = await deliverSms(paidRow, smsPaidText(paidRow), 'payment verified');
+      const sms = await deliverPaidSms(paidRow, 'payment verified');
       return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
     }
 
@@ -80,8 +80,8 @@ export default async function handler(req, res) {
       let text;
       let kind;
       if (row.payment_status === 'paid') {
-        text = smsPaidText(row);
-        kind = 'payment confirmed (resent)';
+        const sentPaid = await deliverPaidSms(row, 'payment confirmed (resent)');
+        return res.status(200).json({ ok: true, smsSent: Boolean(sentPaid.ok), smsDetail: sentPaid.detail });
       } else if (row.payment_status === 'under_review') {
         text = smsReceiptText(row.reference);
         kind = 'receipt received (resent)';

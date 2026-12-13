@@ -1,7 +1,7 @@
 import { notificationHash } from './_lib/payhere.js';
 import { sendMobitelSms } from './_lib/mobitelSms.js';
 import { supabaseRest } from './_lib/supabaseAdmin.js';
-import { APPLICATION_FEE, deliverSms, patchApplication, restJson, smsPaidText } from './_lib/careers.js';
+import { APPLICATION_FEE, deliverPaidSms, patchApplication, restJson } from './_lib/careers.js';
 
 async function handleJobApplicationPayment(params, paymentId, paid, form) {
   try {
@@ -40,7 +40,7 @@ async function handleJobApplicationPayment(params, paymentId, paid, form) {
       payhere_method: String(form.method || '').slice(0, 40) || null,
       payhere_card: String(form.card_no || '').slice(-8) || null,
     }).catch(() => {});
-    await deliverSms({ ...row, payment_method: 'payhere' }, smsPaidText({ ...row, payment_method: 'payhere' }), 'payment confirmed');
+    await deliverPaidSms({ ...row, payment_method: 'payhere' }, 'payment confirmed');
   } catch (err) {
     console.error('[payhere-notify] job application update failed', err instanceof Error ? err.message : err);
   }
