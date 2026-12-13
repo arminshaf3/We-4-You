@@ -1,4 +1,7 @@
 export const APPLICATION_FEE = 1000;
+// Applicants WhatsApp payment proof here if a card payment was not verified.
+export const SUPPORT_WHATSAPP = '0770776666';
+
 export const APPLICATION_FEE_LABEL = 'LKR 1,000';
 
 export const BANK_DETAILS = {

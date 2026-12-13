@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
@@ -23,6 +23,12 @@ import { CareersPage } from './pages/public/CareersPage';
 import { CareerApplyPage } from './pages/public/CareerApplyPage';
 import { CareerStatusPage } from './pages/public/CareerStatusPage';
 import { CareerInvoicePage } from './pages/public/CareerInvoicePage';
+
+/** Short link from the "payment not verified" SMS: /p/<reference>/<token> */
+const PayLinkRedirect: React.FC = () => {
+  const { ref = '', token = '' } = useParams();
+  return <Navigate to={`/careers/status?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(token)}&cancelled=1`} replace />;
+};
 import { We4uGuidePage } from './pages/public/We4uGuidePage';
 import { ReturnPolicyPage } from './pages/public/ReturnPolicyPage';
 import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage';
@@ -93,6 +99,7 @@ export const App: React.FC = () => {
             {/* Printable job-application invoice (standalone, linked from the payment SMS) */}
             <Route path="/i/:ref/:token" element={<CareerInvoicePage />} />
             <Route path="/careers/invoice" element={<CareerInvoicePage />} />
+            <Route path="/p/:ref/:token" element={<PayLinkRedirect />} />
 
             {/* Admin Login Route (standalone) */}
             <Route path="/admin/login" element={<AdminLoginPage />} />

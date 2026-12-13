@@ -3,15 +3,16 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
 import { FormField, Input } from '../../components/common/FormField';
-import { APPLICATION_FEE_LABEL, BANK_DETAILS } from '../../content/careers';
+import { APPLICATION_FEE_LABEL, BANK_DETAILS, SUPPORT_WHATSAPP } from '../../content/careers';
 import {
   ApplicationStatusResult,
   MAX_UPLOAD_BYTES,
   fetchApplicationStatus,
   fileToUpload,
+  payExistingApplication,
   uploadBankReceipt,
 } from '../../services/careersService';
-import { AlertTriangle, CheckCircle2, Clock, FileUp, Loader2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, CreditCard, FileUp, Loader2, XCircle } from 'lucide-react';
 
 export const CareerStatusPage: React.FC = () => {
   const [params] = useSearchParams();
@@ -60,6 +61,20 @@ export const CareerStatusPage: React.FC = () => {
     }, 3000);
     return () => window.clearTimeout(timer.current);
   }, [data, polls, cancelled, load]);
+
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState('');
+
+  const handlePayAgain = async () => {
+    setPayError('');
+    setPaying(true);
+    try {
+      await payExistingApplication(reference, token);
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'Could not open PayHere.');
+      setPaying(false);
+    }
+  };
 
   const handleReceipt = async () => {
     setUploadError('');
@@ -179,6 +194,22 @@ export const CareerStatusPage: React.FC = () => {
                       <Link to="/careers" className="underline font-semibold text-navy">start a new application</Link>.
                     </p>
                   </div>
+                </div>
+              )}
+
+              {(failed || needsReceipt || (waitingPayHere && polls >= 30)) && (
+                <div className="space-y-3 border-t border-border-subtle pt-5">
+                  <h2 className="font-heading font-bold text-navy">Pay by card (PayHere)</h2>
+                  <p className="text-sm text-content-body">
+                    Pay the {APPLICATION_FEE_LABEL} fee again with PayHere. Your CV and answers are already saved.
+                  </p>
+                  {payError && <p role="alert" className="text-sm text-red-600 font-medium">{payError}</p>}
+                  <Button type="button" variant="primary" size="md" onClick={handlePayAgain} isLoading={paying} leftIcon={<CreditCard className="w-4 h-4" />}>
+                    Pay {APPLICATION_FEE_LABEL} with PayHere
+                  </Button>
+                  <p className="text-xs text-content-muted">
+                    Already paid by card? WhatsApp your payment proof to <strong>{SUPPORT_WHATSAPP}</strong> with reference {data.reference}.
+                  </p>
                 </div>
               )}
 
