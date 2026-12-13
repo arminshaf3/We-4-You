@@ -1,0 +1,212 @@
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+
+export const APPLICATION_FEE = 1000;
+export const CAREER_BUCKET = 'career-files';
+export const MAX_FILE_BYTES = 3 * 1024 * 1024;
+
+export class CareersError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function baseUrl() {
+  return (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+}
+
+function serviceKey() {
+  return process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+}
+
+function anonKey() {
+  return process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+}
+
+function requireService() {
+  if (!baseUrl() || !serviceKey()) {
+    throw new CareersError(
+      'Job applications are not switched on yet. The developer must add SUPABASE_SERVICE_ROLE_KEY (and SUPABASE_URL) in Vercel and redeploy.',
+      503,
+    );
+  }
+}
+
+export async function rest(path, init = {}) {
+  requireService();
+  const headers = new Headers(init.headers || {});
+  headers.set('apikey', serviceKey());
+  headers.set('Authorization', `Bearer ${serviceKey()}`);
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  return fetch(`${baseUrl()}/rest/v1/${path.replace(/^\//, '')}`, { ...init, headers });
+}
+
+export async function restJson(path, init = {}) {
+  const res = await rest(path, init);
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const code = data && data.code;
+    if (code === '42P01' || code === 'PGRST205' || res.status === 404) {
+      throw new CareersError('The careers database tables are missing. The developer must run supabase/migrations/20261213_careers.sql.', 503);
+    }
+    throw new CareersError((data && (data.message || data.error)) || `Database error (${res.status})`, 502);
+  }
+  return data;
+}
+
+export async function uploadObject(path, buffer, contentType) {
+  requireService();
+  const res = await fetch(`${baseUrl()}/storage/v1/object/${CAREER_BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey(),
+      Authorization: `Bearer ${serviceKey()}`,
+      'Content-Type': contentType,
+      'x-upsert': 'false',
+    },
+    body: buffer,
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    if (/bucket not found/i.test(detail)) {
+      throw new CareersError('The career-files storage bucket is missing. The developer must run supabase/migrations/20261213_careers.sql.', 503);
+    }
+    throw new CareersError(`Could not store the uploaded file (${res.status}).`, 502);
+  }
+}
+
+const SIGNATURES = {
+  pdf: { type: 'application/pdf', check: (b) => b.slice(0, 4).toString('latin1') === '%PDF' },
+  doc: { type: 'application/msword', check: (b) => b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 },
+  docx: {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    check: (b) => b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04,
+  },
+  jpg: { type: 'image/jpeg', check: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  png: { type: 'image/png', check: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
+  webp: {
+    type: 'image/webp',
+    check: (b) => b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WEBP',
+  },
+};
+
+export function decodeFile(file, allowedExts, label) {
+  if (!file || typeof file !== 'object' || !file.base64) {
+    throw new CareersError(`${label} is required.`);
+  }
+  const rawName = String(file.name || label).replace(/[^\w.\- ]/g, '_').slice(0, 120);
+  const ext = (rawName.split('.').pop() || '').toLowerCase().replace('jpeg', 'jpg');
+  if (!allowedExts.includes(ext)) {
+    throw new CareersError(`${label} must be one of: ${allowedExts.join(', ').toUpperCase()}.`);
+  }
+  const b64 = String(file.base64).replace(/^data:[^;]+;base64,/, '');
+  const buffer = Buffer.from(b64, 'base64');
+  if (buffer.length === 0) throw new CareersError(`${label} is empty.`);
+  if (buffer.length > MAX_FILE_BYTES) throw new CareersError(`${label} is larger than 3 MB.`);
+  const sig = SIGNATURES[ext];
+  if (!sig || !sig.check(buffer)) {
+    throw new CareersError(`${label} does not look like a valid ${ext.toUpperCase()} file.`);
+  }
+  return { buffer, ext, name: rawName, contentType: sig.type };
+}
+
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function makeReference() {
+  const bytes = randomBytes(8);
+  let out = 'JOB-';
+  for (const b of bytes) out += REF_ALPHABET[b % REF_ALPHABET.length];
+  return out;
+}
+
+export function makeToken() {
+  return randomBytes(10).toString('hex');
+}
+
+export function tokenMatches(a, b) {
+  const left = Buffer.from(String(a || ''));
+  const right = Buffer.from(String(b || ''));
+  return left.length > 0 && left.length === right.length && timingSafeEqual(left, right);
+}
+
+export function clean(value, max = 200) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export function cleanLong(value, max = 2000) {
+  return String(value ?? '').replace(/\r/g, '').trim().slice(0, max);
+}
+
+export function parseBody(req) {
+  if (typeof req.body === 'string') {
+    try {
+      return JSON.parse(req.body || '{}');
+    } catch {
+      throw new CareersError('Invalid JSON');
+    }
+  }
+  return req.body || {};
+}
+
+export async function findApplication(reference, token) {
+  const ref = clean(reference, 40);
+  if (!/^JOB-[A-Z0-9]{8}$/.test(ref)) throw new CareersError('Application reference not found.', 404);
+  const rows = await restJson(`job_applications?reference=eq.${encodeURIComponent(ref)}&select=*&limit=1`);
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row) throw new CareersError('Application reference not found.', 404);
+  if (token !== undefined && !tokenMatches(row.access_token, token)) {
+    throw new CareersError('This link is not valid for that application.', 403);
+  }
+  return row;
+}
+
+export async function patchApplication(id, patch) {
+  await restJson(`job_applications?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function requireStaff(req) {
+  const header = String(req.headers.authorization || '');
+  if (!/^bearer /i.test(header)) throw new CareersError('Staff sign-in required.', 401);
+  const url = baseUrl();
+  const anon = anonKey();
+  if (!url || !anon) throw new CareersError('Supabase is not configured on Vercel.', 503);
+
+  const userRes = await fetch(`${url}/auth/v1/user`, {
+    headers: { apikey: anon, Authorization: header },
+  });
+  if (!userRes.ok) throw new CareersError('Staff sign-in required.', 401);
+  const user = await userRes.json();
+  if (!user || !user.id) throw new CareersError('Staff sign-in required.', 401);
+
+  const profiles = await restJson(`profiles?id=eq.${encodeURIComponent(user.id)}&select=role&limit=1`);
+  const role = Array.isArray(profiles) && profiles[0] ? profiles[0].role : '';
+  if (role !== 'admin' && role !== 'support') throw new CareersError('Staff access required.', 403);
+  return { id: user.id, email: user.email || '', role };
+}
+
+function shortTitle(title) {
+  const t = clean(title, 80).replace(/\s*\([^)]*\)/g, '').trim();
+  return t.length > 30 ? `${t.slice(0, 29).trim()}...` : t;
+}
+
+export function smsPaidText(reference, title) {
+  return `WE 4 U: Application ${reference} for ${shortTitle(title)} received. LKR 1,000 fee confirmed. We will contact you if shortlisted.`.slice(0, 160);
+}
+
+export function smsReceiptText(reference) {
+  return `WE 4 U: We got your bank receipt for application ${reference}. We will SMS you once the payment is verified.`.slice(0, 160);
+}
+
+export function smsRejectedText(reference, token) {
+  return `WE 4 U: Receipt for ${reference} not verified. Re-upload: we4u.care/careers/status?ref=${reference}&t=${token}`.slice(0, 160);
+}

@@ -7,15 +7,15 @@ function messageFor(event, reference) {
   const ref = reference ? ` Ref ${reference}.` : '';
   switch (event) {
     case 'subscription_paid':
-      return `We 4 You: Your subscription payment was received.${ref} Thank you. we4u.care`;
+      return `WE 4 U: Your subscription payment was received.${ref} Thank you. we4u.care`;
     case 'band_purchased':
-      return `We 4 You: Your band purchase is confirmed.${ref} Register it at we4u.care/register`;
+      return `WE 4 U: Your band purchase is confirmed.${ref} Register it at we4u.care/register`;
     case 'device_registered':
-      return `We 4 You: Your band is registered.${ref} We will message you if someone reports it.`;
+      return `WE 4 U: Your band is registered.${ref} We will message you if someone reports it.`;
     case 'contact_attempt':
-      return `We 4 You: Our office is trying to reach you about a band assistance report.${ref} Please answer or call us back.`;
+      return `WE 4 U: Our office is trying to reach you about a band assistance report.${ref} Please answer or call us back.`;
     default:
-      return `We 4 You: We received your message.${ref} Our office will contact you shortly. we4u.care`;
+      return `WE 4 U: We received your message.${ref} Our office will contact you shortly. we4u.care`;
   }
 }
 

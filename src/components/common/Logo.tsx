@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
 interface LogoProps {
@@ -9,6 +9,20 @@ interface LogoProps {
   to?: string;
 }
 
+const ICON_SIZE = {
+  sm: 'h-8 w-8',
+  md: 'h-10 w-10 sm:h-11 sm:w-11',
+  lg: 'h-12 w-12 sm:h-14 sm:w-14',
+  xl: 'h-16 w-16 sm:h-20 sm:w-20',
+};
+
+const TEXT_SIZE = {
+  sm: 'text-xl',
+  md: 'text-2xl sm:text-[26px]',
+  lg: 'text-3xl sm:text-4xl',
+  xl: 'text-4xl sm:text-5xl',
+};
+
 export const Logo: React.FC<LogoProps> = ({
   variant = 'dark',
   size = 'md',
@@ -16,54 +30,26 @@ export const Logo: React.FC<LogoProps> = ({
   className = '',
   to = '/',
 }) => {
-  const [imgError, setImgError] = useState(false);
-
-  const heightClasses = {
-    sm: 'h-8 sm:h-9',
-    md: 'h-10 sm:h-11',
-    lg: 'h-12 sm:h-14',
-    xl: 'h-16 sm:h-20',
-  };
-
-  const getLogoSrc = () => {
-    switch (variant) {
-      case 'light':
-        return '/logo-we4you-light-transparent.png';
-      case 'crest':
-        return '/logo-we4u-dark-transparent.png';
-      case 'mint':
-        return '/logo-we4you-mint-tight.png';
-      case 'dark':
-      default:
-        return '/logo-we4you-transparent.png';
-    }
-  };
+  const onDark = variant === 'light' || variant === 'crest' || variant === 'mint';
+  const wordColor = onDark ? 'text-white' : 'text-navy';
+  const accentColor = onDark ? 'text-mint' : 'text-[#088F5B]';
 
   const content = (
-    <div className={`inline-flex items-center select-none ${className}`}>
-      {!imgError ? (
-        <img
-          src={getLogoSrc()}
-          alt="We 4 You"
-          onError={() => setImgError(true)}
-          className={`${heightClasses[size]} w-auto object-contain transition-transform hover:scale-[1.02]`}
-          loading="eager"
-        />
-      ) : (
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-mint font-bold font-mono text-sm border border-mint/30">
-            W4
-          </div>
-          {showWordmark && (
-            <span
-              className={`font-heading font-bold tracking-tight ${
-                variant === 'light' || variant === 'crest' ? 'text-white' : 'text-navy'
-              }`}
-            >
-              We <span className="text-mint font-extrabold">4</span> You
-            </span>
-          )}
-        </div>
+    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      <img
+        src="/logo-icon.svg"
+        alt=""
+        aria-hidden="true"
+        className={`${ICON_SIZE[size]} flex-shrink-0 rounded-full ${onDark ? 'ring-2 ring-mint/50' : ''}`}
+        loading="eager"
+      />
+      {showWordmark && (
+        <span
+          className={`font-heading font-extrabold tracking-tight leading-none whitespace-nowrap ${TEXT_SIZE[size]} ${wordColor}`}
+          aria-label="WE 4 U"
+        >
+          WE <span className={accentColor}>4</span> U
+        </span>
       )}
     </div>
   );
@@ -72,6 +58,7 @@ export const Logo: React.FC<LogoProps> = ({
     return (
       <Link
         to={to}
+        aria-label="WE 4 U home"
         className="focus:outline-none focus-visible:ring-2 focus-visible:ring-mint rounded-brand-sm inline-block"
       >
         {content}
