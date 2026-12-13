@@ -153,6 +153,15 @@ export async function fetchApplicationStatus(reference: string, token: string): 
   return (await readJson(response, '/api/careers-status')) as ApplicationStatusResult;
 }
 
+/** Restart the PayHere card payment for an existing unpaid application (no new CV upload needed). */
+export async function payExistingApplication(reference: string, accessToken: string): Promise<void> {
+  const data = await postJson('/api/careers-pay', { reference, accessToken });
+  if (data?.configured === false) {
+    throw new Error(data?.message || 'Card payment is not available yet. Please pay by bank transfer.');
+  }
+  redirectToPayHere(data.checkoutUrl, data.fields);
+}
+
 export function redirectToPayHere(checkoutUrl: string, fields: Record<string, string>) {
   const form = document.createElement('form');
   form.method = 'POST';
@@ -294,7 +303,7 @@ export async function signedFileUrl(path: string): Promise<string> {
 
 export async function reviewPayment(
   id: string,
-  action: 'verify_payment' | 'reject_payment' | 'resend_sms',
+  action: 'verify_payment' | 'reject_payment' | 'resend_sms' | 'send_unpaid_reminder',
   note: string,
 ): Promise<{ smsSent: boolean; smsDetail: string }> {
   const { data } = await supabase.auth.getSession();

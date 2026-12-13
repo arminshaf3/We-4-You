@@ -4,6 +4,8 @@ import { sendMobitelSms } from './mobitelSms.js';
 export const APPLICATION_FEE = 1000;
 export const CAREER_BUCKET = 'career-files';
 export const MAX_FILE_BYTES = 3 * 1024 * 1024;
+// Number applicants should WhatsApp if they say they paid but the payment was not confirmed.
+export const SUPPORT_WHATSAPP = '0770776666';
 
 export class CareersError extends Error {
   constructor(message, status = 400) {
@@ -219,6 +221,18 @@ function payLabel(method) {
 
 export function smsPaidText(row) {
   return `WE 4 U: LKR 1,000 received via ${payLabel(row.payment_method)}. Application ${row.reference} submitted. Invoice: ${invoiceLink(row.reference, row.access_token)}`.slice(0, 160);
+}
+
+/** Short link that opens the status page on its 'payment not completed' view (retry card / bank). */
+export function payLink(reference, token) {
+  return `${siteOrigin()}/p/${reference}/${token}`;
+}
+
+export function smsUnpaidText(row) {
+  if (row.payment_method === 'bank') {
+    return `WE 4 U: Payment for ${row.reference} not received. Pay and upload receipt, or WhatsApp proof to ${SUPPORT_WHATSAPP}: ${payLink(row.reference, row.access_token)}`.slice(0, 160);
+  }
+  return `WE 4 U: Card payment for ${row.reference} not verified. Pay again or, if paid, WhatsApp proof to ${SUPPORT_WHATSAPP}: ${payLink(row.reference, row.access_token)}`.slice(0, 160);
 }
 
 export function smsReceiptText(reference) {

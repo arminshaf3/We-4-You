@@ -10,6 +10,7 @@ import {
   restJson,
   smsPaidText,
   smsReceiptText,
+  smsUnpaidText,
   smsRejectedText,
 } from './_lib/careers.js';
 
@@ -61,6 +62,17 @@ export default async function handler(req, res) {
         admin_notes: note ? `${row.admin_notes ? `${row.admin_notes}\n` : ''}Receipt rejected: ${note}` : row.admin_notes,
       });
       const sms = await deliverSms(row, smsRejectedText(row.reference, row.access_token), 'receipt rejected');
+      return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
+    }
+
+    if (action === 'send_unpaid_reminder') {
+      if (row.payment_status === 'paid') {
+        throw new CareersError('This application is already paid.', 409);
+      }
+      if (row.payment_status === 'under_review') {
+        throw new CareersError('A bank receipt is waiting for verification. Verify or reject it instead.', 409);
+      }
+      const sms = await deliverSms(row, smsUnpaidText(row), 'payment not verified reminder');
       return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
     }
 

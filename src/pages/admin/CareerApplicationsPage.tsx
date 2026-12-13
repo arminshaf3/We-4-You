@@ -122,6 +122,21 @@ export const CareerApplicationsPage: React.FC = () => {
     }
   };
 
+  const handleUnpaidReminder = async () => {
+    if (!selected) return;
+    if (!window.confirm(`Send an SMS to ${selected.phone} saying the payment is not verified (with a link to pay again and the WhatsApp number)?`)) return;
+    setBusy('send_unpaid_reminder');
+    try {
+      const result = await reviewPayment(selected.id, 'send_unpaid_reminder', '');
+      addToast(result.smsSent ? 'success' : 'error', result.smsSent ? 'Reminder sent' : 'SMS not sent', result.smsDetail || '');
+      await refreshSelected(selected.id);
+    } catch (err) {
+      addToast('error', 'Could not send', err instanceof Error ? err.message : 'Try again.');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const handlePayment = async (action: 'verify_payment' | 'reject_payment') => {
     if (!selected) return;
     if (action === 'reject_payment' && !window.confirm('Reject this receipt? The applicant gets an SMS asking them to upload it again.')) return;
@@ -321,6 +336,17 @@ export const CareerApplicationsPage: React.FC = () => {
                     onClick={() => void handlePayment('verify_payment')}
                   >
                     Mark paid &amp; send SMS
+                  </Button>
+                )}
+                {!['paid', 'under_review'].includes(selected.paymentStatus) && (
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    leftIcon={<XCircle className="w-4 h-4" />}
+                    isLoading={busy === 'send_unpaid_reminder'}
+                    onClick={() => void handleUnpaidReminder()}
+                  >
+                    Not paid - SMS customer
                   </Button>
                 )}
                 {['paid', 'under_review', 'rejected'].includes(selected.paymentStatus) && (
