@@ -215,12 +215,12 @@ export function invoiceLink(reference, token) {
   return `${siteOrigin()}/i/${reference}/${token}`;
 }
 
-function payLabel(method) {
-  return method === 'bank' ? 'bank transfer' : 'PayHere';
+export function smsPaidText(row) {
+  return `WE 4 U: Thanks for applying! We received your LKR 1,000 payment for ${shortTitle(row.job_title)}. We will call you to inform the date.`.slice(0, 160);
 }
 
-export function smsPaidText(row) {
-  return `WE 4 U: LKR 1,000 received via ${payLabel(row.payment_method)}. Application ${row.reference} submitted. Invoice: ${invoiceLink(row.reference, row.access_token)}`.slice(0, 160);
+export function smsInvoiceText(row) {
+  return `WE 4 U: Invoice for application ${row.reference} (${shortTitle(row.job_title)}): ${invoiceLink(row.reference, row.access_token)}`.slice(0, 160);
 }
 
 /** Short link that opens the status page on its 'payment not completed' view (retry card / bank). */
@@ -258,4 +258,23 @@ export async function deliverSms(row, text, kind) {
     });
   } catch (_) {}
   return result;
+}
+
+/**
+ * Payment-confirmed notification, sent as two SMS because one message holds only 160 characters:
+ * 1) thanks + applied position + "we will call you to inform the date", 2) the invoice link.
+ */
+export async function deliverPaidSms(row, kind = 'payment confirmed') {
+  const first = await sendMobitelSms(row.phone, smsPaidText(row));
+  const second = await sendMobitelSms(row.phone, smsInvoiceText(row));
+  const ok = Boolean(first.ok && second.ok);
+  const detail = `${kind}: confirmation ${first.ok ? 'sent' : `failed (${first.detail})`}; invoice ${second.ok ? 'sent' : `failed (${second.detail})`}`;
+  try {
+    await patchApplication(row.id, {
+      sms_status: ok ? 'sent' : 'failed',
+      sms_detail: detail.slice(0, 300),
+      sms_sent_at: new Date().toISOString(),
+    });
+  } catch (_) {}
+  return { ok, detail };
 }
