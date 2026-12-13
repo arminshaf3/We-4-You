@@ -18,6 +18,7 @@ import {
   Settings,
   History,
   UserCheck,
+  Briefcase,
   ExternalLink,
   X,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           badge: newEnquiries > 0 ? newEnquiries : undefined,
           badgeColor: 'bg-sky-400 text-navy font-bold',
         },
+        { to: '/admin/careers', label: 'Job Applications', icon: <Briefcase className="w-4 h-4" /> },
         { to: '/admin/staff', label: 'Staff & Team', icon: <UserCheck className="w-4 h-4" /> },
         { to: '/admin/reports', label: 'Reports & Summaries', icon: <BarChart3 className="w-4 h-4" /> },
         { to: '/admin/activity', label: 'Activity Log', icon: <History className="w-4 h-4" /> },

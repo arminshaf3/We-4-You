@@ -41,6 +41,10 @@ const PAGES: Record<string, { title: string; description: string }> = {
     title: 'We4U | WE 4 U (PVT) LTD Identification Band',
     description: 'We4U and WE 4 U (PVT) LTD provide the We 4 You identification band on we4u.care for children, adults, and seniors in every province of Sri Lanka.',
   },
+  '/careers': {
+    title: 'Careers at WE 4 U',
+    description: 'Jobs and internships at WE 4 U (PVT) LTD in Sri Lanka: software engineering, data science, IT, sales, accounts and operations roles. Apply online.',
+  },
   '/faq': {
     title: 'Frequently Asked Questions',
     description: 'Answers about We 4 You bands, who can wear them, subscriptions, and how the office contact service works.',
@@ -61,6 +65,12 @@ const PAGES: Record<string, { title: string; description: string }> = {
 
 function pageFor(pathname: string) {
   if (pathname.startsWith('/band/')) return PAGES['/found-band'];
+  if (pathname.startsWith('/careers/apply')) {
+    return { title: 'Apply for a Job at WE 4 U', description: 'Submit your application to WE 4 U (PVT) LTD.' };
+  }
+  if (pathname.startsWith('/careers/status')) {
+    return { title: 'Job Application Status', description: 'Check the status of your WE 4 U job application.' };
+  }
   if (pathname.startsWith('/privacy')) return PAGES['/privacy-policy'];
   if (pathname.startsWith('/terms')) return PAGES['/terms'];
   return PAGES[pathname] || {
@@ -87,7 +97,7 @@ export const Seo: React.FC = () => {
     const url = `${SITE}${pathname === '/' ? '/' : pathname}`;
     document.title = `${page.title} | ${SITE_NAME}`;
     upsertMeta('name', 'description', page.description);
-    upsertMeta('name', 'robots', pathname.startsWith('/admin') ? 'noindex' : 'index, follow');
+    upsertMeta('name', 'robots', pathname.startsWith('/admin') || pathname.startsWith('/careers/') ? 'noindex' : 'index, follow');
     upsertMeta('property', 'og:title', `${page.title} | ${SITE_NAME}`);
     upsertMeta('property', 'og:description', page.description);
     upsertMeta('property', 'og:url', url);

@@ -19,6 +19,9 @@ import { RegistrationConfirmationPage } from './pages/public/RegistrationConfirm
 import { ContactPage } from './pages/public/ContactPage';
 import { FoundBandPage } from './pages/public/FoundBandPage';
 import { FaqPage } from './pages/public/FaqPage';
+import { CareersPage } from './pages/public/CareersPage';
+import { CareerApplyPage } from './pages/public/CareerApplyPage';
+import { CareerStatusPage } from './pages/public/CareerStatusPage';
 import { We4uGuidePage } from './pages/public/We4uGuidePage';
 import { ReturnPolicyPage } from './pages/public/ReturnPolicyPage';
 import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage';
@@ -46,6 +49,7 @@ import { PayoutsListPage } from './pages/admin/PayoutsListPage';
 import { IncidentsListPage } from './pages/admin/IncidentsListPage';
 import { IncidentDetailPage } from './pages/admin/IncidentDetailPage';
 import { EnquiriesListPage } from './pages/admin/EnquiriesListPage';
+import { CareerApplicationsPage } from './pages/admin/CareerApplicationsPage';
 import { ReportsPage } from './pages/admin/ReportsPage';
 import { SettingsPage } from './pages/admin/SettingsPage';
 import { ActivityHistoryPage } from './pages/admin/ActivityHistoryPage';
@@ -70,6 +74,9 @@ export const App: React.FC = () => {
               <Route path="/found-band" element={<FoundBandPage />} />
               <Route path="/band/:publicCode" element={<FoundBandPage />} />
               <Route path="/faq" element={<FaqPage />} />
+              <Route path="/careers" element={<CareersPage />} />
+              <Route path="/careers/apply/:jobId" element={<CareerApplyPage />} />
+              <Route path="/careers/status" element={<CareerStatusPage />} />
               <Route path="/we4u" element={<We4uGuidePage />} />
               <Route path="/return-policy" element={<ReturnPolicyPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
@@ -110,6 +117,7 @@ export const App: React.FC = () => {
               <Route path="incidents" element={<IncidentsListPage />} />
               <Route path="incidents/:id" element={<IncidentDetailPage />} />
               <Route path="enquiries" element={<EnquiriesListPage />} />
+              <Route path="careers" element={<CareerApplicationsPage />} />
               <Route path="staff" element={<StaffListPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />

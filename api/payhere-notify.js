@@ -1,6 +1,40 @@
 import { notificationHash } from './_lib/payhere.js';
 import { sendMobitelSms } from './_lib/mobitelSms.js';
 import { supabaseRest } from './_lib/supabaseAdmin.js';
+import { APPLICATION_FEE, patchApplication, restJson, smsPaidText } from './_lib/careers.js';
+
+async function handleJobApplicationPayment(params, paymentId, paid) {
+  try {
+    const rows = await restJson(
+      `job_applications?reference=eq.${encodeURIComponent(params.order_id)}&select=*&limit=1`,
+    );
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row || row.payment_status === 'paid') return;
+
+    if (!paid) {
+      if (params.status_code !== '0') await patchApplication(row.id, { payment_status: 'failed' });
+      return;
+    }
+
+    const amountOk =
+      params.payhere_currency === 'LKR' && Number(params.payhere_amount) >= APPLICATION_FEE;
+    if (!amountOk) {
+      await patchApplication(row.id, {
+        payment_status: 'failed',
+        admin_notes: `PayHere amount mismatch: ${params.payhere_currency} ${params.payhere_amount}`,
+      });
+      return;
+    }
+
+    await patchApplication(row.id, {
+      payment_status: 'paid',
+      status: 'submitted',
+      payment_ref: paymentId || params.order_id,
+      paid_at: new Date().toISOString(),
+    });
+    await sendMobitelSms(row.phone, smsPaidText(row.reference, row.job_title)).catch(() => {});
+  } catch (_) {}
+}
 
 function noteValue(notes, key) {
   const match = String(notes || '').match(new RegExp(`${key}=([^|]*)`));
@@ -45,6 +79,11 @@ export default async function handler(req, res) {
     const paid = params.status_code === '2';
     const status = paid ? 'paid' : params.status_code === '0' ? 'pending' : 'failed';
 
+    if (params.order_id.startsWith('JOB-')) {
+      await handleJobApplicationPayment(params, paymentId, paid);
+      return res.status(200).send('ok');
+    }
+
     let notes = '';
     try {
       const existingRes = await supabaseRest(
@@ -83,8 +122,8 @@ export default async function handler(req, res) {
       const band = noteValue(notes, 'band') || form.custom_2 || '';
       if (phone) {
         const text = band
-          ? `We 4 You: Payment received for band ${band} and your subscription. Order ${params.order_id}. Thank you.`
-          : `We 4 You: Your subscription payment was received. Order ${params.order_id}. Thank you. we4u.care`;
+          ? `WE 4 U: Payment received for band ${band} and your subscription. Order ${params.order_id}. Thank you.`
+          : `WE 4 U: Your subscription payment was received. Order ${params.order_id}. Thank you. we4u.care`;
         await sendMobitelSms(phone, text).catch(() => {});
       }
     }

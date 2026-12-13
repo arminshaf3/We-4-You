@@ -75,7 +75,8 @@ function firstTag(xml, tag) {
 export async function sendMobitelSms(rawPhone, message) {
   const username = process.env.MOBITEL_ESMS_USERNAME || '';
   const password = process.env.MOBITEL_ESMS_PASSWORD || '';
-  const alias = process.env.MOBITEL_ESMS_ALIAS || '';
+  // Approved sender mask (alias) on the Mobitel account is "WE 4 U".
+  const alias = (process.env.MOBITEL_ESMS_ALIAS || 'WE 4 U').trim();
   if (!username || !password || !alias) {
     return { ok: false, detail: 'Mobitel SMS is not configured on Vercel' };
   }

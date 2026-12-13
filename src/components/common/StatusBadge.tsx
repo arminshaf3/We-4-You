@@ -45,12 +45,21 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'reunited':
       case 'available':
       case 'assigned':
+      case 'paid':
+      case 'submitted':
+      case 'shortlisted':
+      case 'offered':
+      case 'hired':
         // High contrast dark green text on pale mint background (meets accessibility)
         return 'bg-mint-pale text-mint-darker border border-emerald-300/60 font-semibold';
 
       case 'pending':
       case 'pending_verification':
       case 'awaiting_confirmation':
+      case 'under_review':
+      case 'payment_review':
+      case 'awaiting_receipt':
+      case 'pending_payment':
         return 'bg-amber-50 text-amber-900 border border-amber-200/80 font-medium';
 
       case 'expiring_soon':
@@ -60,6 +69,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'update_requested':
       case 'in_progress':
       case 'new':
+      case 'reviewing':
+      case 'interview':
         return 'bg-sky-50 text-sky-900 border border-sky-200 font-medium';
 
       case 'rejected':
@@ -67,6 +78,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'expired':
       case 'reversed':
       case 'false_alarm':
+      case 'failed':
+      case 'withdrawn':
         return 'bg-rose-50 text-rose-900 border border-rose-200 font-medium';
 
       case 'retired':

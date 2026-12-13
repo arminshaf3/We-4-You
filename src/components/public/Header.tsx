@@ -20,6 +20,7 @@ export const Header: React.FC = () => {
     { to: '/about', label: 'About Us' },
     { to: '/how-it-works', label: 'How It Works' },
     { to: '/subscriptions', label: 'Subscriptions' },
+    { to: '/careers', label: 'Careers' },
     { to: '/contact', label: 'Contact Us' },
   ];
 
