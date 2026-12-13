@@ -1,11 +1,11 @@
 /**
  * Mobitel Enterprise SMS V3 (ESMS APIV3).
- * SOAP service: http://smeapps.mobitel.lk:8585/EnterpriseSMSV3/EnterpriseSMSWS
+ * SOAP service: https://msmsenterpriseapi.mobitel.lk/EnterpriseSMSV3/EnterpriseSMSWS.php
  * Message type 0 = normal transactional SMS. Message type 1 = promotional.
  * Numbers must be 947XXXXXXX.
  */
 
-const ESMS_URL = 'http://smeapps.mobitel.lk:8585/EnterpriseSMSV3/EnterpriseSMSWS';
+const ESMS_URL = 'https://msmsenterpriseapi.mobitel.lk/EnterpriseSMSV3/EnterpriseSMSWS.php';
 
 const RESPONSE_CODES: Record<string, string> = {
   '200': 'Message sent OK',
@@ -99,7 +99,7 @@ export async function sendMobitelSms(rawPhone: string, message: string): Promise
   const text = message.replace(/[{}\[\]\\^|~]/g, ' ').trim().slice(0, 160);
   if (!text) return { ok: false, detail: 'Message is empty' };
 
-  const userXml = `<id></id><username>${xmlEscape(username)}</username><password>${xmlEscape(password)}</password><customer></customer>`;
+  const userXml = `<username>${xmlEscape(username)}</username><password>${xmlEscape(password)}</password>`;
 
   const sessionXml = await soapCall(`<ws:createSession><user>${userXml}</user></ws:createSession>`);
   const sessionId = firstTag(sessionXml, 'sessionId') || firstTag(sessionXml, 'return');

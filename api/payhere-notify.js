@@ -1,9 +1,9 @@
 import { notificationHash } from './_lib/payhere.js';
 import { sendMobitelSms } from './_lib/mobitelSms.js';
 import { supabaseRest } from './_lib/supabaseAdmin.js';
-import { APPLICATION_FEE, patchApplication, restJson, smsPaidText } from './_lib/careers.js';
+import { APPLICATION_FEE, deliverSms, patchApplication, restJson, smsPaidText } from './_lib/careers.js';
 
-async function handleJobApplicationPayment(params, paymentId, paid) {
+async function handleJobApplicationPayment(params, paymentId, paid, form) {
   try {
     const rows = await restJson(
       `job_applications?reference=eq.${encodeURIComponent(params.order_id)}&select=*&limit=1`,
@@ -26,14 +26,24 @@ async function handleJobApplicationPayment(params, paymentId, paid) {
       return;
     }
 
+    // Signed PayHere callback with a paid status and the right amount: this is how we know the
+    // applicant paid by PayHere (payment_method = payhere, payment_ref = PayHere payment id).
     await patchApplication(row.id, {
+      payment_method: 'payhere',
       payment_status: 'paid',
       status: 'submitted',
       payment_ref: paymentId || params.order_id,
       paid_at: new Date().toISOString(),
     });
-    await sendMobitelSms(row.phone, smsPaidText(row.reference, row.job_title)).catch(() => {});
-  } catch (_) {}
+    // Extra PayHere details (card brand, masked card). Needs migration 20261214; ignored if absent.
+    await patchApplication(row.id, {
+      payhere_method: String(form.method || '').slice(0, 40) || null,
+      payhere_card: String(form.card_no || '').slice(-8) || null,
+    }).catch(() => {});
+    await deliverSms({ ...row, payment_method: 'payhere' }, smsPaidText({ ...row, payment_method: 'payhere' }), 'payment confirmed');
+  } catch (err) {
+    console.error('[payhere-notify] job application update failed', err instanceof Error ? err.message : err);
+  }
 }
 
 function noteValue(notes, key) {
@@ -80,7 +90,7 @@ export default async function handler(req, res) {
     const status = paid ? 'paid' : params.status_code === '0' ? 'pending' : 'failed';
 
     if (params.order_id.startsWith('JOB-')) {
-      await handleJobApplicationPayment(params, paymentId, paid);
+      await handleJobApplicationPayment(params, paymentId, paid, form);
       return res.status(200).send('ok');
     }
 

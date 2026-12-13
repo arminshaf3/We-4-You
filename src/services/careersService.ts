@@ -60,6 +60,19 @@ export interface ApplicationStatusResult {
   status: ApplicationStatus;
   amount: number;
   currency: string;
+  invoice: ApplicationInvoice | null;
+}
+
+export interface ApplicationInvoice {
+  number: string;
+  issuedAt: string;
+  applicantName: string;
+  email: string;
+  phone: string;
+  paymentMethod: PaymentMethod;
+  paymentRef: string | null;
+  cardMethod: string | null;
+  department: string | null;
 }
 
 export function fileToUpload(file: File): Promise<UploadFile> {
@@ -195,6 +208,11 @@ export interface JobApplication {
   status: ApplicationStatus;
   adminNotes: string;
   createdAt: string;
+  smsStatus: string;
+  smsDetail: string;
+  smsSentAt: string;
+  payhereMethod: string;
+  payhereCard: string;
 }
 
 function mapApplication(row: any): JobApplication {
@@ -234,6 +252,11 @@ function mapApplication(row: any): JobApplication {
     status: row.status,
     adminNotes: row.admin_notes || '',
     createdAt: row.created_at,
+    smsStatus: row.sms_status || '',
+    smsDetail: row.sms_detail || '',
+    smsSentAt: row.sms_sent_at || '',
+    payhereMethod: row.payhere_method || '',
+    payhereCard: row.payhere_card || '',
   };
 }
 
@@ -271,12 +294,12 @@ export async function signedFileUrl(path: string): Promise<string> {
 
 export async function reviewPayment(
   id: string,
-  action: 'verify_payment' | 'reject_payment',
+  action: 'verify_payment' | 'reject_payment' | 'resend_sms',
   note: string,
-): Promise<{ smsSent: boolean }> {
+): Promise<{ smsSent: boolean; smsDetail: string }> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Your staff session expired. Please sign in again.');
   const result = await postJson('/api/careers-admin', { action, id, note }, token);
-  return { smsSent: Boolean(result?.smsSent) };
+  return { smsSent: Boolean(result?.smsSent), smsDetail: String(result?.smsDetail || '') };
 }

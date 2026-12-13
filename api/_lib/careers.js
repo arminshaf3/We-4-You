@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { sendMobitelSms } from './mobitelSms.js';
 
 export const APPLICATION_FEE = 1000;
 export const CAREER_BUCKET = 'career-files';
@@ -199,8 +200,25 @@ function shortTitle(title) {
   return t.length > 30 ? `${t.slice(0, 29).trim()}...` : t;
 }
 
-export function smsPaidText(reference, title) {
-  return `WE 4 U: Application ${reference} for ${shortTitle(title)} received. LKR 1,000 fee confirmed. We will contact you if shortlisted.`.slice(0, 160);
+export function invoiceNo(reference) {
+  return `INV-${String(reference || '').replace(/^JOB-/, '')}`;
+}
+
+function siteOrigin() {
+  return (process.env.PUBLIC_SITE_URL || 'https://we4u.care').replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
+/** Short invoice link that fits inside one SMS, e.g. we4u.care/i/JOB-ABCD2345/0123456789abcdef0123 */
+export function invoiceLink(reference, token) {
+  return `${siteOrigin()}/i/${reference}/${token}`;
+}
+
+function payLabel(method) {
+  return method === 'bank' ? 'bank transfer' : 'PayHere';
+}
+
+export function smsPaidText(row) {
+  return `WE 4 U: LKR 1,000 received via ${payLabel(row.payment_method)}. Application ${row.reference} submitted. Invoice: ${invoiceLink(row.reference, row.access_token)}`.slice(0, 160);
 }
 
 export function smsReceiptText(reference) {
@@ -208,5 +226,22 @@ export function smsReceiptText(reference) {
 }
 
 export function smsRejectedText(reference, token) {
-  return `WE 4 U: Receipt for ${reference} not verified. Re-upload: we4u.care/careers/status?ref=${reference}&t=${token}`.slice(0, 160);
+  return `WE 4 U: Receipt for ${reference} not verified. Re-upload: ${siteOrigin()}/careers/status?ref=${reference}&t=${token}`.slice(0, 160);
+}
+
+/**
+ * Sends an SMS for an application and records what Mobitel answered, so staff can see in the admin
+ * panel whether it went out (and why not). The log columns come from migration 20261214; if they are
+ * missing the SMS result is still returned, it is just not stored.
+ */
+export async function deliverSms(row, text, kind) {
+  const result = await sendMobitelSms(row.phone, text);
+  try {
+    await patchApplication(row.id, {
+      sms_status: result.ok ? 'sent' : 'failed',
+      sms_detail: `${kind}: ${result.detail}${result.alias ? ` (sender ${result.alias})` : ''}`.slice(0, 300),
+      sms_sent_at: new Date().toISOString(),
+    });
+  } catch (_) {}
+  return result;
 }

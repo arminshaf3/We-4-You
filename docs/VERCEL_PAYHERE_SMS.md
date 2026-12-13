@@ -64,3 +64,12 @@ Public pages: `/careers`, `/careers/apply/:jobId`, `/careers/status`. Staff page
 **SMS**: all messages use the Mobitel sender mask `WE 4 U`.
 
 Job roles and their questions live in `src/content/careers.ts`. Keep the job ids in sync if you rename one (the API accepts ids matching `[a-z0-9-]`).
+
+### Update 2026-12-13: why SMS was not arriving, and invoices
+
+- **Root cause of missing SMS:** the code called Mobitel at `http://smeapps.mobitel.lk:8585/...`, which Mobitel's firewall answers with `404`. Mobitel's current SOAP gateway is `https://msmsenterpriseapi.mobitel.lk/EnterpriseSMSV3/EnterpriseSMSWS.php`. This is now the default; override with `MOBITEL_ESMS_URL` only if Mobitel gives you a different address. This also fixes the registration / subscription / contact SMS.
+- **Sender mask:** `MOBITEL_ESMS_ALIAS` (default `WE 4 U`). If Mobitel answers "Invalid alias" (169), the code retries `WE4U` and `We 4 U`; you can list several spellings separated by `|`. The mask must be approved on your Mobitel account.
+- Run `supabase/migrations/20261214_careers_sms_invoice.sql` (adds SMS-log and PayHere-detail columns).
+- Every careers SMS result is stored on the application and shown in **Admin -> Job Applications** (with a **Resend SMS** button), so a failure shows the real Mobitel reason.
+- **PayHere vs bank:** a signed PayHere callback marks the row `payment_method = payhere` with the PayHere payment ID, card brand and masked card. Bank rows are only paid after staff verify the receipt.
+- **Invoice:** after payment the SMS contains `we4u.care/i/<ref>/<token>`, a printable invoice/receipt page (also linked from the status page and the admin panel).

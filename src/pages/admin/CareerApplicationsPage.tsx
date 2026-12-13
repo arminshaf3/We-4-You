@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/admin/PageHeader';
 import { DataTable, Column } from '../../components/common/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -108,6 +108,20 @@ export const CareerApplicationsPage: React.FC = () => {
     }
   };
 
+  const handleResendSms = async () => {
+    if (!selected) return;
+    setBusy('resend_sms');
+    try {
+      const result = await reviewPayment(selected.id, 'resend_sms', '');
+      addToast(result.smsSent ? 'success' : 'error', result.smsSent ? 'SMS sent' : 'SMS not sent', result.smsDetail || '');
+      await refreshSelected(selected.id);
+    } catch (err) {
+      addToast('error', 'Could not send', err instanceof Error ? err.message : 'Try again.');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const handlePayment = async (action: 'verify_payment' | 'reject_payment') => {
     if (!selected) return;
     if (action === 'reject_payment' && !window.confirm('Reject this receipt? The applicant gets an SMS asking them to upload it again.')) return;
@@ -117,7 +131,7 @@ export const CareerApplicationsPage: React.FC = () => {
       addToast(
         'success',
         action === 'verify_payment' ? 'Payment verified' : 'Receipt rejected',
-        result.smsSent ? 'The applicant was notified by SMS.' : 'Saved, but the SMS could not be sent. Check the Mobitel settings.',
+        result.smsSent ? 'The applicant was notified by SMS.' : `Saved, but the SMS was not sent: ${result.smsDetail || 'check the Mobitel settings'}`,
       );
       await refreshSelected(selected.id);
     } catch (err) {
@@ -270,8 +284,21 @@ export const CareerApplicationsPage: React.FC = () => {
                 {selected.currency} {selected.amount.toFixed(2)} by{' '}
                 <strong>{selected.paymentMethod === 'bank' ? 'bank transfer (HNB)' : 'PayHere'}</strong>
                 {selected.paidAt && <> - paid {formatDate(selected.paidAt)}</>}
-                {selected.paymentRef && <> - PayHere ref {selected.paymentRef}</>}
+                {selected.paymentRef && <> - {selected.paymentMethod === 'bank' ? 'ref' : 'PayHere payment ID'} {selected.paymentRef}</>}
+                {selected.paymentMethod === 'payhere' && selected.payhereMethod && <> - {selected.payhereMethod}{selected.payhereCard ? ` ${selected.payhereCard}` : ''}</>}
               </p>
+              {selected.paymentStatus === 'paid' && (
+                <p className="text-xs text-content-muted">
+                  {selected.paymentMethod === 'payhere'
+                    ? 'Confirmed automatically by a signed PayHere callback.'
+                    : `Verified manually by ${selected.verifiedBy || 'staff'} from the uploaded bank receipt.`}
+                </p>
+              )}
+              {(selected.smsStatus || selected.paymentStatus === 'paid') && (
+                <p className={`text-xs ${selected.smsStatus === 'failed' ? 'text-red-700 font-semibold' : 'text-content-muted'}`}>
+                  SMS: {selected.smsStatus ? `${selected.smsStatus} - ${selected.smsDetail}${selected.smsSentAt ? ` (${formatDate(selected.smsSentAt)})` : ''}` : 'no SMS logged yet'}
+                </p>
+              )}
               {selected.paymentMethod === 'bank' && (
                 <p className="text-xs text-content-muted">
                   Transfer date: {selected.bankTransferDate || '-'} | Bank ref: {selected.bankReference || '-'} | Payer: {selected.bankPayerName || '-'}
@@ -294,6 +321,20 @@ export const CareerApplicationsPage: React.FC = () => {
                     onClick={() => void handlePayment('verify_payment')}
                   >
                     Mark paid &amp; send SMS
+                  </Button>
+                )}
+                {['paid', 'under_review', 'rejected'].includes(selected.paymentStatus) && (
+                  <Button variant="outline" size="sm" isLoading={busy === 'resend_sms'} onClick={() => void handleResendSms()}>
+                    Resend SMS
+                  </Button>
+                )}
+                {selected.paymentStatus === 'paid' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open(`/i/${selected.reference}/${selected.accessToken}`, '_blank', 'noopener,noreferrer')}
+                  >
+                    View invoice
                   </Button>
                 )}
                 {selected.paymentStatus === 'under_review' && (
