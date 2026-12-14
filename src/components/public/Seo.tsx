@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { OG_IMAGE, careersSeoFor } from '../../content/careersSeo';
 
 const SITE = 'https://we4u.care';
 const SITE_NAME = 'We 4 You';
@@ -93,20 +94,40 @@ export const Seo: React.FC = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const page = pageFor(pathname);
+    const careers = careersSeoFor(pathname);
+    const page = careers ?? pageFor(pathname);
+    const fullTitle = careers ? careers.title : `${page.title} | ${SITE_NAME}`;
     const url = `${SITE}${pathname === '/' ? '/' : pathname}`;
-    document.title = `${page.title} | ${SITE_NAME}`;
+    // Job pages and the careers list are indexable; application, status, invoice and admin pages are not.
+    const noindex = pathname.startsWith('/admin') || (pathname.startsWith('/careers/') && !careers);
+    document.title = fullTitle;
     upsertMeta('name', 'description', page.description);
-    upsertMeta('name', 'robots', pathname.startsWith('/admin') || pathname.startsWith('/careers/') ? 'noindex' : 'index, follow');
-    upsertMeta('property', 'og:title', `${page.title} | ${SITE_NAME}`);
+    upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1');
+    upsertMeta('property', 'og:title', fullTitle);
     upsertMeta('property', 'og:description', page.description);
     upsertMeta('property', 'og:url', url);
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:site_name', SITE_NAME);
     upsertMeta('property', 'og:locale', 'en_LK');
+    upsertMeta('property', 'og:image', OG_IMAGE);
     upsertMeta('name', 'twitter:card', 'summary_large_image');
-    upsertMeta('name', 'twitter:title', `${page.title} | ${SITE_NAME}`);
+    upsertMeta('name', 'twitter:title', fullTitle);
     upsertMeta('name', 'twitter:description', page.description);
+    upsertMeta('name', 'twitter:image', OG_IMAGE);
+
+    // Page-specific structured data (job pages, careers list). Replaced on every navigation.
+    let ld = document.head.querySelector('script#seo-jsonld') as HTMLScriptElement | null;
+    if (careers) {
+      if (!ld) {
+        ld = document.createElement('script');
+        ld.type = 'application/ld+json';
+        ld.id = 'seo-jsonld';
+        document.head.appendChild(ld);
+      }
+      ld.textContent = JSON.stringify(careers.jsonLd).replace(/</g, '\\u003c');
+    } else if (ld) {
+      ld.remove();
+    }
     upsertMeta('name', 'geo.region', 'LK');
     upsertMeta('name', 'geo.placename', 'Sri Lanka');
 

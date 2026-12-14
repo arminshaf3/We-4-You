@@ -9,6 +9,7 @@ import {
   JOBS,
   JobOpening,
 } from '../../content/careers';
+import { CAREERS_FAQ, jobPath } from '../../content/careersSeo';
 import {
   Briefcase,
   MapPin,
@@ -43,7 +44,9 @@ const JobCard: React.FC<{ job: JobOpening; open: boolean; onToggle: () => void }
             {job.type}
           </span>
         </div>
-        <h3 className="text-xl font-heading font-bold text-navy">{job.title}</h3>
+        <h3 className="text-xl font-heading font-bold text-navy">
+          <Link to={jobPath(job)} className="hover:underline">{job.title}</Link>
+        </h3>
         <p className="text-sm text-content-body leading-relaxed">{job.summary}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-content-muted pt-1">
           <span className="inline-flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />{job.location}</span>
@@ -226,6 +229,18 @@ export const CareersPage: React.FC = () => {
                 </p>
               </div>
             )}
+          </div>
+        </section>
+
+        <section className="mt-12" aria-labelledby="careers-faq">
+          <h2 id="careers-faq" className="text-2xl font-heading font-bold text-navy mb-5">Careers FAQ</h2>
+          <div className="space-y-3">
+            {CAREERS_FAQ.map((item) => (
+              <details key={item.question} className="group p-4 rounded-brand border border-border-subtle bg-white">
+                <summary className="cursor-pointer font-heading font-bold text-navy text-sm sm:text-base">{item.question}</summary>
+                <p className="text-sm text-content-body mt-2 leading-relaxed">{item.answer}</p>
+              </details>
+            ))}
           </div>
         </section>
 

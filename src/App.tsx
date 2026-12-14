@@ -23,6 +23,7 @@ import { CareersPage } from './pages/public/CareersPage';
 import { CareerApplyPage } from './pages/public/CareerApplyPage';
 import { CareerStatusPage } from './pages/public/CareerStatusPage';
 import { CareerInvoicePage } from './pages/public/CareerInvoicePage';
+import { JobDetailPage } from './pages/public/JobDetailPage';
 
 /** Short link from the "payment not verified" SMS: /p/<reference>/<token> */
 const PayLinkRedirect: React.FC = () => {
@@ -82,6 +83,7 @@ export const App: React.FC = () => {
               <Route path="/band/:publicCode" element={<FoundBandPage />} />
               <Route path="/faq" element={<FaqPage />} />
               <Route path="/careers" element={<CareersPage />} />
+              <Route path="/careers/jobs/:jobId" element={<JobDetailPage />} />
               <Route path="/careers/apply/:jobId" element={<CareerApplyPage />} />
               <Route path="/careers/status" element={<CareerStatusPage />} />
               <Route path="/we4u" element={<We4uGuidePage />} />
