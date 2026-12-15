@@ -10,12 +10,13 @@ import { JOBS } from '../../content/careers';
 import {
   ApplicationStatus,
   JobApplication,
+  deleteApplication,
   listApplications,
   reviewPayment,
   signedFileUrl,
   updateApplication,
 } from '../../services/careersService';
-import { BadgeCheck, Download, FileText, Receipt, RefreshCw, XCircle } from 'lucide-react';
+import { BadgeCheck, Download, FileText, Receipt, RefreshCw, Trash2, XCircle } from 'lucide-react';
 
 type Tab = 'verify' | 'paid' | 'unpaid' | 'all';
 
@@ -137,6 +138,27 @@ export const CareerApplicationsPage: React.FC = () => {
     }
   };
 
+  const handleDelete = async (row: JobApplication) => {
+    if (
+      !window.confirm(
+        `Delete application ${row.reference} for ${row.fullName}?\n\nThis permanently removes the application, CV and receipt. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setBusy(`delete:${row.id}`);
+    try {
+      await deleteApplication(row.id);
+      addToast('success', 'Application deleted', `${row.reference} has been removed.`);
+      if (selected?.id === row.id) setSelected(null);
+      await load();
+    } catch (err) {
+      addToast('error', 'Could not delete', err instanceof Error ? err.message : 'Try again.');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const handlePayment = async (action: 'verify_payment' | 'reject_payment') => {
     if (!selected) return;
     if (action === 'reject_payment' && !window.confirm('Reject this receipt? The applicant gets an SMS asking them to upload it again.')) return;
@@ -212,9 +234,21 @@ export const CareerApplicationsPage: React.FC = () => {
       header: 'Action',
       className: 'text-right',
       render: (r) => (
-        <Button variant="outline" size="sm" onClick={() => open(r)}>
-          {r.paymentStatus === 'under_review' ? 'Verify' : 'View'}
-        </Button>
+        <div className="inline-flex items-center gap-2 justify-end">
+          <Button variant="outline" size="sm" onClick={() => open(r)}>
+            {r.paymentStatus === 'under_review' ? 'Verify' : 'View'}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+            isLoading={busy === `delete:${r.id}`}
+            onClick={() => void handleDelete(r)}
+            aria-label={`Delete ${r.reference}`}
+          >
+            Delete
+          </Button>
+        </div>
       ),
     },
   ];
@@ -441,7 +475,16 @@ export const CareerApplicationsPage: React.FC = () => {
                 <p className="text-xs text-content-muted">The hiring stage unlocks after the application fee is confirmed.</p>
               )}
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Internal notes (not shown to the applicant)" />
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-between gap-2">
+                <Button
+                  variant="danger"
+                  size="md"
+                  leftIcon={<Trash2 className="w-4 h-4" />}
+                  isLoading={busy === `delete:${selected.id}`}
+                  onClick={() => void handleDelete(selected)}
+                >
+                  Delete application
+                </Button>
                 <Button variant="primary" size="md" isLoading={busy === 'save'} onClick={() => void handleSave()}>
                   Save changes
                 </Button>

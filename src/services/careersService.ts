@@ -312,3 +312,10 @@ export async function reviewPayment(
   const result = await postJson('/api/careers-admin', { action, id, note }, token);
   return { smsSent: Boolean(result?.smsSent), smsDetail: String(result?.smsDetail || '') };
 }
+
+export async function deleteApplication(id: string): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Your staff session expired. Please sign in again.');
+  await postJson('/api/careers-admin', { action: 'delete_application', id }, token);
+}

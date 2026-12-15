@@ -84,6 +84,22 @@ export async function uploadObject(path, buffer, contentType) {
   }
 }
 
+/** Best-effort delete of CV / receipt files. Failures are ignored so a missing file does not block removing the row. */
+export async function deleteCareerFiles(paths) {
+  requireService();
+  const list = (Array.isArray(paths) ? paths : []).map((p) => String(p || '').replace(/^\/+/, '')).filter(Boolean);
+  if (list.length === 0) return;
+  await fetch(`${baseUrl()}/storage/v1/object/${CAREER_BUCKET}`, {
+    method: 'DELETE',
+    headers: {
+      apikey: serviceKey(),
+      Authorization: `Bearer ${serviceKey()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(list),
+  }).catch(() => {});
+}
+
 const SIGNATURES = {
   pdf: { type: 'application/pdf', check: (b) => b.slice(0, 4).toString('latin1') === '%PDF' },
   doc: { type: 'application/msword', check: (b) => b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 },

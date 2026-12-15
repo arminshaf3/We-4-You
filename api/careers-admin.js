@@ -3,6 +3,7 @@ import {
   CareersError,
   clean,
   cleanLong,
+  deleteCareerFiles,
   deliverPaidSms,
   deliverSms,
   parseBody,
@@ -74,6 +75,18 @@ export default async function handler(req, res) {
       }
       const sms = await deliverSms(row, smsUnpaidText(row), 'payment not verified reminder');
       return res.status(200).json({ ok: true, smsSent: Boolean(sms.ok), smsDetail: sms.detail });
+    }
+
+    if (action === 'delete_application') {
+      if (staff.role !== 'admin') {
+        throw new CareersError('Only an administrator can delete a job application.', 403);
+      }
+      await deleteCareerFiles([row.cv_path, row.receipt_path]);
+      await restJson(`job_applications?id=eq.${encodeURIComponent(row.id)}`, {
+        method: 'DELETE',
+        headers: { Prefer: 'return=minimal' },
+      });
+      return res.status(200).json({ ok: true, deleted: true, reference: row.reference });
     }
 
     if (action === 'resend_sms') {
