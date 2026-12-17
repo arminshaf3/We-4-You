@@ -294,3 +294,44 @@ export async function deliverPaidSms(row, kind = 'payment confirmed') {
   } catch (_) {}
   return { ok, detail };
 }
+
+// ---------------------------------------------------------------------------
+// Interview scheduling
+// ---------------------------------------------------------------------------
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** '2026-12-22' -> 'Tue 22 Dec' (no timezone maths, the date is a plain calendar date). */
+export function interviewDateLabel(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** '14:30' -> '2:30PM' */
+export function interviewTimeLabel(hhmm) {
+  const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
+  if (!m) return '';
+  const h = Number(m[1]);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]}${suffix}`;
+}
+
+/**
+ * Interview invitation SMS (one message, max 160 characters). The venue is shortened if needed.
+ * Keep in sync with src/content/interviewSms.ts, which renders the same text as a preview in the admin panel.
+ */
+export function smsInterviewText(row, slot) {
+  const when = `${interviewDateLabel(slot.date)}, ${interviewTimeLabel(slot.start)}-${interviewTimeLabel(slot.end)}`;
+  const build = (venue) =>
+    `WE 4 U: Interview for ${shortTitle(row.job_title)} on ${when}. Venue: ${venue}. Ref ${row.reference}. Call ${SUPPORT_WHATSAPP}.`;
+  let venue = clean(slot.location, 120);
+  const over = build(venue).length - 160;
+  if (over > 0) {
+    const keep = Math.max(4, venue.length - over - 3);
+    venue = `${venue.slice(0, keep).trim()}...`;
+  }
+  return build(venue).slice(0, 160);
+}

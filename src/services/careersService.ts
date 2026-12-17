@@ -222,6 +222,10 @@ export interface JobApplication {
   smsSentAt: string;
   payhereMethod: string;
   payhereCard: string;
+  interviewDate: string;
+  interviewStart: string;
+  interviewEnd: string;
+  interviewLocation: string;
 }
 
 function mapApplication(row: any): JobApplication {
@@ -266,6 +270,10 @@ function mapApplication(row: any): JobApplication {
     smsSentAt: row.sms_sent_at || '',
     payhereMethod: row.payhere_method || '',
     payhereCard: row.payhere_card || '',
+    interviewDate: row.interview_date || '',
+    interviewStart: row.interview_start || '',
+    interviewEnd: row.interview_end || '',
+    interviewLocation: row.interview_location || '',
   };
 }
 
@@ -311,6 +319,30 @@ export async function reviewPayment(
   if (!token) throw new Error('Your staff session expired. Please sign in again.');
   const result = await postJson('/api/careers-admin', { action, id, note }, token);
   return { smsSent: Boolean(result?.smsSent), smsDetail: String(result?.smsDetail || '') };
+}
+
+export interface InterviewResult {
+  id: string;
+  reference: string;
+  ok: boolean;
+  detail: string;
+}
+
+/** Schedules an interview for the chosen applicants and SMSes each one. Sent in small batches (one SMS login each). */
+export async function scheduleInterviews(
+  ids: string[],
+  slot: { date: string; startTime: string; endTime: string; location: string },
+): Promise<InterviewResult[]> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Your staff session expired. Please sign in again.');
+  const results: InterviewResult[] = [];
+  for (let i = 0; i < ids.length; i += 5) {
+    const batch = ids.slice(i, i + 5);
+    const response = await postJson('/api/careers-admin', { action: 'schedule_interview', ids: batch, ...slot }, token);
+    results.push(...((response?.results || []) as InterviewResult[]));
+  }
+  return results;
 }
 
 export async function deleteApplication(id: string): Promise<void> {
