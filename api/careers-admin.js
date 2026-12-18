@@ -10,10 +10,73 @@ import {
   patchApplication,
   requireStaff,
   restJson,
+  smsInterviewText,
   smsReceiptText,
   smsUnpaidText,
   smsRejectedText,
 } from './_lib/careers.js';
+
+const MAX_INTERVIEW_BATCH = 8; // one SMS login per message; keeps a request inside the 30 s function limit
+
+async function scheduleInterviews(res, staff, body) {
+  const ids = Array.isArray(body.ids) ? [...new Set(body.ids.map((v) => clean(v, 60)))] : [];
+  if (ids.length === 0) throw new CareersError('Select at least one applicant.');
+  if (ids.length > MAX_INTERVIEW_BATCH) {
+    throw new CareersError(`Schedule at most ${MAX_INTERVIEW_BATCH} applicants per request.`);
+  }
+  if (ids.some((id) => !/^[0-9a-f-]{36}$/i.test(id))) throw new CareersError('Application not found.', 404);
+
+  const date = clean(body.date, 10);
+  const start = clean(body.startTime, 5);
+  const end = clean(body.endTime, 5);
+  const location = clean(body.location, 120);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+    throw new CareersError('Choose the interview date.');
+  }
+  const todayLk = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  if (date < todayLk) throw new CareersError('The interview date cannot be in the past.');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) {
+    throw new CareersError('Choose the start and end time.');
+  }
+  if (end <= start) throw new CareersError('The end time must be after the start time.');
+  if (location.length < 3) throw new CareersError('Enter the venue (or "By phone" / "Online").');
+
+  const results = [];
+  for (const id of ids) {
+    const rows = await restJson(`job_applications?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) {
+      results.push({ id, reference: '', ok: false, detail: 'Application not found.' });
+      continue;
+    }
+    if (row.payment_status !== 'paid') {
+      results.push({ id, reference: row.reference, ok: false, detail: 'Skipped: the application fee is not paid.' });
+      continue;
+    }
+    try {
+      await patchApplication(row.id, {
+        interview_date: date,
+        interview_start: start,
+        interview_end: end,
+        interview_location: location,
+        status: 'interview',
+        admin_notes: `${row.admin_notes ? `${row.admin_notes}\n` : ''}Interview scheduled ${date} ${start}-${end} (${location}) by ${staff.email || staff.id}`.slice(0, 2000),
+      });
+    } catch (err) {
+      if (err instanceof CareersError && /column|schema cache/i.test(err.message)) {
+        throw new CareersError('Interview scheduling needs a database update. Run supabase/migrations/20261217_careers_interview.sql in Supabase.', 503);
+      }
+      throw err;
+    }
+    const text = smsInterviewText(row, { date, start, end, location });
+    const sms = await deliverSms(row, text, 'interview invitation');
+    if (sms.ok) {
+      await patchApplication(row.id, { interview_notified_at: new Date().toISOString() }).catch(() => {});
+    }
+    results.push({ id, reference: row.reference, ok: Boolean(sms.ok), detail: sms.detail, text });
+  }
+  return res.status(200).json({ ok: true, results });
+}
 
 export default async function handler(req, res) {
   applyCors(req, res);
@@ -24,6 +87,11 @@ export default async function handler(req, res) {
     const staff = await requireStaff(req);
     const body = parseBody(req);
     const action = String(body.action || '');
+
+    if (action === 'schedule_interview') {
+      return await scheduleInterviews(res, staff, body);
+    }
+
     const id = clean(body.id, 60);
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new CareersError('Application not found.', 404);
 

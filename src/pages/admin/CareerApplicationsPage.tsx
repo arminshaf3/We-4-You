@@ -9,14 +9,17 @@ import { useApp } from '../../context/AppContext';
 import { JOBS } from '../../content/careers';
 import {
   ApplicationStatus,
+  InterviewResult,
   JobApplication,
   deleteApplication,
   listApplications,
   reviewPayment,
+  scheduleInterviews,
   signedFileUrl,
   updateApplication,
 } from '../../services/careersService';
-import { BadgeCheck, Download, FileText, Receipt, RefreshCw, Trash2, XCircle } from 'lucide-react';
+import { buildInterviewSms, interviewDateLabel, interviewTimeLabel } from '../../content/interviewSms';
+import { BadgeCheck, CalendarClock, Download, FileText, Receipt, RefreshCw, Trash2, XCircle } from 'lucide-react';
 
 type Tab = 'verify' | 'paid' | 'unpaid' | 'all';
 
@@ -50,6 +53,17 @@ export const CareerApplicationsPage: React.FC = () => {
   const [note, setNote] = useState('');
   const [pipeline, setPipeline] = useState<ApplicationStatus>('submitted');
   const [busy, setBusy] = useState('');
+
+  // Interview scheduling (bulk)
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [slotDate, setSlotDate] = useState('');
+  const [slotStart, setSlotStart] = useState('');
+  const [slotEnd, setSlotEnd] = useState('');
+  const [slotLocation, setSlotLocation] = useState('');
+  const [scheduling, setScheduling] = useState(false);
+  const [scheduleError, setScheduleError] = useState('');
+  const [scheduleResults, setScheduleResults] = useState<InterviewResult[] | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -88,6 +102,71 @@ export const CareerApplicationsPage: React.FC = () => {
       return true;
     });
   }, [rows, tab, jobFilter, query]);
+
+  const eligible = useMemo(() => visible.filter((r) => r.paymentStatus === 'paid'), [visible]);
+  const chosen = useMemo(() => rows.filter((r) => checked.has(r.id) && r.paymentStatus === 'paid'), [rows, checked]);
+  const allEligibleChecked = eligible.length > 0 && eligible.every((r) => checked.has(r.id));
+
+  const toggleChecked = (id: string) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleAll = () =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (allEligibleChecked) eligible.forEach((r) => next.delete(r.id));
+      else eligible.forEach((r) => next.add(r.id));
+      return next;
+    });
+
+  const slot = { date: slotDate, start: slotStart, end: slotEnd, location: slotLocation };
+  const slotComplete = Boolean(slotDate && slotStart && slotEnd && slotLocation.trim().length >= 3);
+  const preview =
+    slotComplete && chosen[0]
+      ? buildInterviewSms({ jobTitle: chosen[0].jobTitle, reference: chosen[0].reference }, slot)
+      : null;
+
+  const openSchedule = () => {
+    setScheduleError('');
+    setScheduleResults(null);
+    setScheduleOpen(true);
+  };
+
+  const handleSchedule = async () => {
+    setScheduleError('');
+    if (!slotComplete) {
+      setScheduleError('Fill in the date, start and end time, and venue.');
+      return;
+    }
+    if (slotEnd <= slotStart) {
+      setScheduleError('The end time must be after the start time.');
+      return;
+    }
+    setScheduling(true);
+    try {
+      const results = await scheduleInterviews(
+        chosen.map((r) => r.id),
+        { date: slotDate, startTime: slotStart, endTime: slotEnd, location: slotLocation.trim() },
+      );
+      setScheduleResults(results);
+      const sent = results.filter((r) => r.ok).length;
+      addToast(
+        sent === results.length ? 'success' : 'error',
+        'Interviews scheduled',
+        `${sent} of ${results.length} applicants were notified by SMS.`,
+      );
+      setChecked(new Set());
+      await load();
+    } catch (err) {
+      setScheduleError(err instanceof Error ? err.message : 'Could not schedule the interviews.');
+    } finally {
+      setScheduling(false);
+    }
+  };
 
   const open = (row: JobApplication) => {
     setSelected(row);
@@ -197,6 +276,31 @@ export const CareerApplicationsPage: React.FC = () => {
 
   const columns: Column<JobApplication>[] = [
     {
+      key: 'select',
+      header: (
+        <input
+          type="checkbox"
+          aria-label="Select all paid applicants in this list"
+          checked={allEligibleChecked}
+          disabled={eligible.length === 0}
+          onChange={toggleAll}
+          className="w-4 h-4 accent-[#0B1F3A]"
+        />
+      ),
+      className: 'w-10',
+      render: (r) => (
+        <input
+          type="checkbox"
+          aria-label={`Select ${r.fullName}`}
+          title={r.paymentStatus === 'paid' ? 'Select for interview' : 'Only paid applications can be scheduled'}
+          checked={checked.has(r.id)}
+          disabled={r.paymentStatus !== 'paid'}
+          onChange={() => toggleChecked(r.id)}
+          className="w-4 h-4 accent-[#0B1F3A]"
+        />
+      ),
+    },
+    {
       key: 'applicant',
       header: 'Applicant',
       render: (r) => (
@@ -227,7 +331,20 @@ export const CareerApplicationsPage: React.FC = () => {
         </div>
       ),
     },
-    { key: 'status', header: 'Stage', render: (r) => <StatusBadge status={r.status} size="sm" /> },
+    {
+      key: 'status',
+      header: 'Stage',
+      render: (r) => (
+        <div className="space-y-1">
+          <StatusBadge status={r.status} size="sm" />
+          {r.interviewDate && (
+            <span className="block text-xs text-content-muted">
+              {interviewDateLabel(r.interviewDate)}, {interviewTimeLabel(r.interviewStart)}-{interviewTimeLabel(r.interviewEnd)}
+            </span>
+          )}
+        </div>
+      ),
+    },
     { key: 'date', header: 'Applied', render: (r) => <span className="text-xs text-content-muted">{formatDate(r.createdAt)}</span> },
     {
       key: 'actions',
@@ -304,6 +421,22 @@ export const CareerApplicationsPage: React.FC = () => {
         </Select>
       </div>
 
+      {chosen.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 p-3 rounded-brand bg-navy text-white">
+          <span className="text-sm font-semibold">
+            {chosen.length} applicant{chosen.length === 1 ? '' : 's'} selected
+          </span>
+          <div className="flex gap-2">
+            <Button variant="outline-white" size="sm" onClick={() => setChecked(new Set())}>
+              Clear
+            </Button>
+            <Button variant="mint" size="sm" leftIcon={<CalendarClock className="w-4 h-4" />} onClick={openSchedule}>
+              Schedule interview &amp; send SMS
+            </Button>
+          </div>
+        </div>
+      )}
+
       <DataTable
         columns={columns}
         data={visible}
@@ -312,6 +445,115 @@ export const CareerApplicationsPage: React.FC = () => {
         emptyTitle="No applications here"
         emptyDescription="Applications appear when someone applies on the public Careers page."
       />
+
+      <Modal
+        isOpen={scheduleOpen}
+        onClose={() => !scheduling && setScheduleOpen(false)}
+        title="Schedule interview"
+        description={`${chosen.length || scheduleResults?.length || 0} applicant(s) will receive an SMS from WE 4 U`}
+        maxWidth="2xl"
+      >
+        {scheduleResults ? (
+          <div className="space-y-3 text-sm">
+            <p className="font-semibold text-navy">
+              {scheduleResults.filter((r) => r.ok).length} of {scheduleResults.length} notified by SMS
+            </p>
+            <ul className="space-y-1.5">
+              {scheduleResults.map((r) => (
+                <li
+                  key={r.id}
+                  className={`p-2.5 rounded-brand border text-xs ${r.ok ? 'border-emerald-200 bg-mint-pale text-emerald-900' : 'border-red-200 bg-red-50 text-red-800'}`}
+                >
+                  <strong>{r.reference || r.id}</strong>: {r.ok ? 'Interview scheduled and SMS sent.' : r.detail}
+                </li>
+              ))}
+            </ul>
+            <div className="flex justify-end">
+              <Button variant="primary" size="md" onClick={() => setScheduleOpen(false)}>
+                Done
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="block text-xs font-semibold text-content-muted">
+                Interview date
+                <Input type="date" value={slotDate} onChange={(e) => setSlotDate(e.target.value)} className="mt-1" />
+              </label>
+              <label className="block text-xs font-semibold text-content-muted">
+                From (time)
+                <Input type="time" value={slotStart} onChange={(e) => setSlotStart(e.target.value)} className="mt-1" />
+              </label>
+              <label className="block text-xs font-semibold text-content-muted">
+                To (time)
+                <Input type="time" value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} className="mt-1" />
+              </label>
+            </div>
+            <label className="block text-xs font-semibold text-content-muted">
+              Venue / how to attend
+              <Input
+                value={slotLocation}
+                onChange={(e) => setSlotLocation(e.target.value)}
+                placeholder="e.g. WE 4 U office, Jaffna  |  By phone  |  Online (we will call)"
+                maxLength={120}
+                className="mt-1"
+              />
+            </label>
+
+            <div>
+              <p className="text-xs font-semibold text-content-muted mb-1">
+                SMS the applicant will receive{chosen[0] ? ` (example for ${chosen[0].fullName})` : ''}
+              </p>
+              <div className="p-3 rounded-brand bg-slate-100 border border-slate-200 text-navy text-sm leading-relaxed min-h-[64px]">
+                {preview ? (
+                  preview.text
+                ) : (
+                  <span className="text-content-muted">
+                    WE 4 U: Interview for &lt;position&gt; on &lt;day date&gt;, &lt;from&gt;-&lt;to&gt;. Venue: &lt;venue&gt;. Ref &lt;reference&gt;. Call 0770776666.
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-content-muted mt-1">
+                {preview ? `${preview.text.length}/160 characters. ` : ''}
+                Sender name: WE 4 U. Each applicant gets their own position and reference.
+                {preview?.venueShortened ? ' The venue was shortened to fit one SMS.' : ''}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-content-muted mb-1">Recipients</p>
+              <ul className="max-h-40 overflow-y-auto space-y-1 text-xs">
+                {chosen.map((r) => (
+                  <li key={r.id} className="flex justify-between gap-3 p-2 rounded-brand border border-border-subtle">
+                    <span className="font-semibold text-navy">{r.fullName} <span className="font-normal text-content-muted">({r.jobTitle})</span></span>
+                    <span className="text-content-muted">{r.phone}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {scheduleError && (
+              <p role="alert" className="text-sm text-red-600 font-medium">{scheduleError}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="md" onClick={() => setScheduleOpen(false)} disabled={scheduling}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                leftIcon={<CalendarClock className="w-4 h-4" />}
+                isLoading={scheduling}
+                disabled={!slotComplete || chosen.length === 0}
+                onClick={() => void handleSchedule()}
+              >
+                Send to {chosen.length} applicant{chosen.length === 1 ? '' : 's'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={Boolean(selected)}
