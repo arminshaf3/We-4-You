@@ -335,3 +335,50 @@ export function smsInterviewText(row, slot) {
   }
   return build(venue).slice(0, 160);
 }
+
+/** Machine-readable interview block stored in admin_notes when the interview_* columns are not yet on the table. */
+const INTERVIEW_MARKER_START = '[[WE4U_INTERVIEW]]';
+const INTERVIEW_MARKER_END = '[[/WE4U_INTERVIEW]]';
+
+export function parseInterviewMarker(notes) {
+  const text = String(notes || '');
+  const start = text.indexOf(INTERVIEW_MARKER_START);
+  const end = text.indexOf(INTERVIEW_MARKER_END);
+  if (start < 0 || end < 0 || end <= start) return null;
+  const block = text.slice(start + INTERVIEW_MARKER_START.length, end);
+  const get = (key) => {
+    const m = block.match(new RegExp(`(?:^|\\n)${key}=([^\\n]*)`));
+    return m ? m[1].trim() : '';
+  };
+  const date = get('date');
+  const startTime = get('start');
+  const endTime = get('end');
+  const location = get('location');
+  if (!date || !startTime || !endTime) return null;
+  return { date, start: startTime, end: endTime, location };
+}
+
+export function stripInterviewMarker(notes) {
+  return String(notes || '')
+    .replace(/\[\[WE4U_INTERVIEW\]\][\s\S]*?\[\[\/WE4U_INTERVIEW\]\]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export function withInterviewMarker(notes, slot) {
+  const body = [
+    INTERVIEW_MARKER_START,
+    `date=${clean(slot.date, 10)}`,
+    `start=${clean(slot.start, 5)}`,
+    `end=${clean(slot.end, 5)}`,
+    `location=${clean(slot.location, 120)}`,
+    INTERVIEW_MARKER_END,
+  ].join('\n');
+  const base = stripInterviewMarker(notes);
+  return `${base ? `${base}\n` : ''}${body}`.slice(0, 2000);
+}
+
+export function isMissingColumnError(err) {
+  const message = err instanceof Error ? err.message : String(err || '');
+  return /column|schema cache|PGRST204|Could not find/i.test(message);
+}
