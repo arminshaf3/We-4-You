@@ -6,6 +6,7 @@ import {
   deleteCareerFiles,
   deliverPaidSms,
   deliverSms,
+  isMissingColumnError,
   parseBody,
   patchApplication,
   requireStaff,
@@ -14,6 +15,7 @@ import {
   smsReceiptText,
   smsUnpaidText,
   smsRejectedText,
+  withInterviewMarker,
 } from './_lib/careers.js';
 
 const MAX_INTERVIEW_BATCH = 8; // one SMS login per message; keeps a request inside the 30 s function limit
@@ -53,6 +55,15 @@ async function scheduleInterviews(res, staff, body) {
       results.push({ id, reference: row.reference, ok: false, detail: 'Skipped: the application fee is not paid.' });
       continue;
     }
+    // Prefer real interview_* columns. If those columns are not on the table yet (no Supabase
+    // SQL access), fall back to an admin_notes marker so scheduling still works from the app.
+    const noteLine = `Interview scheduled ${date} ${start}-${end} (${location}) by ${staff.email || staff.id}`;
+    const notes = withInterviewMarker(`${row.admin_notes ? `${row.admin_notes}\n` : ''}${noteLine}`, {
+      date,
+      start,
+      end,
+      location,
+    });
     try {
       await patchApplication(row.id, {
         interview_date: date,
@@ -60,13 +71,11 @@ async function scheduleInterviews(res, staff, body) {
         interview_end: end,
         interview_location: location,
         status: 'interview',
-        admin_notes: `${row.admin_notes ? `${row.admin_notes}\n` : ''}Interview scheduled ${date} ${start}-${end} (${location}) by ${staff.email || staff.id}`.slice(0, 2000),
+        admin_notes: notes,
       });
     } catch (err) {
-      if (err instanceof CareersError && /column|schema cache/i.test(err.message)) {
-        throw new CareersError('Interview scheduling needs a database update. Run supabase/migrations/20261217_careers_interview.sql in Supabase.', 503);
-      }
-      throw err;
+      if (!(err instanceof CareersError) || !isMissingColumnError(err)) throw err;
+      await patchApplication(row.id, { status: 'interview', admin_notes: notes });
     }
     const text = smsInterviewText(row, { date, start, end, location });
     const sms = await deliverSms(row, text, 'interview invitation');

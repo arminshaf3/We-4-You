@@ -228,7 +228,44 @@ export interface JobApplication {
   interviewLocation: string;
 }
 
+const INTERVIEW_MARKER_START = '[[WE4U_INTERVIEW]]';
+const INTERVIEW_MARKER_END = '[[/WE4U_INTERVIEW]]';
+
+function parseInterviewMarker(notes: string | null | undefined) {
+  const text = String(notes || '');
+  const start = text.indexOf(INTERVIEW_MARKER_START);
+  const end = text.indexOf(INTERVIEW_MARKER_END);
+  if (start < 0 || end < 0 || end <= start) return null;
+  const block = text.slice(start + INTERVIEW_MARKER_START.length, end);
+  const get = (key: string) => {
+    const match = block.match(new RegExp(`(?:^|\\n)${key}=([^\\n]*)`));
+    return match ? match[1].trim() : '';
+  };
+  const date = get('date');
+  const startTime = get('start');
+  const endTime = get('end');
+  const location = get('location');
+  if (!date || !startTime || !endTime) return null;
+  return { date, start: startTime, end: endTime, location };
+}
+
+function stripInterviewMarker(notes: string | null | undefined) {
+  return String(notes || '')
+    .replace(/\[\[WE4U_INTERVIEW\]\][\s\S]*?\[\[\/WE4U_INTERVIEW\]\]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function extractInterviewMarkerBlock(notes: string | null | undefined) {
+  const text = String(notes || '');
+  const start = text.indexOf(INTERVIEW_MARKER_START);
+  const end = text.indexOf(INTERVIEW_MARKER_END);
+  if (start < 0 || end < 0 || end <= start) return '';
+  return text.slice(start, end + INTERVIEW_MARKER_END.length).trim();
+}
+
 function mapApplication(row: any): JobApplication {
+  const fromNotes = parseInterviewMarker(row.admin_notes);
   return {
     id: row.id,
     reference: row.reference,
@@ -263,17 +300,17 @@ function mapApplication(row: any): JobApplication {
     paidAt: row.paid_at || '',
     verifiedBy: row.verified_by || '',
     status: row.status,
-    adminNotes: row.admin_notes || '',
+    adminNotes: stripInterviewMarker(row.admin_notes),
     createdAt: row.created_at,
     smsStatus: row.sms_status || '',
     smsDetail: row.sms_detail || '',
     smsSentAt: row.sms_sent_at || '',
     payhereMethod: row.payhere_method || '',
     payhereCard: row.payhere_card || '',
-    interviewDate: row.interview_date || '',
-    interviewStart: row.interview_start || '',
-    interviewEnd: row.interview_end || '',
-    interviewLocation: row.interview_location || '',
+    interviewDate: row.interview_date || fromNotes?.date || '',
+    interviewStart: row.interview_start || fromNotes?.start || '',
+    interviewEnd: row.interview_end || fromNotes?.end || '',
+    interviewLocation: row.interview_location || fromNotes?.location || '',
   };
 }
 
@@ -298,7 +335,13 @@ export async function updateApplication(
 ): Promise<void> {
   const payload: Record<string, unknown> = {};
   if (patch.status !== undefined) payload.status = patch.status;
-  if (patch.adminNotes !== undefined) payload.admin_notes = patch.adminNotes;
+  if (patch.adminNotes !== undefined) {
+    // Keep the hidden interview marker if the table has no interview_* columns yet.
+    const { data: current } = await supabase.from('job_applications').select('admin_notes').eq('id', id).maybeSingle();
+    const marker = extractInterviewMarkerBlock(current?.admin_notes);
+    const cleaned = stripInterviewMarker(patch.adminNotes);
+    payload.admin_notes = marker ? `${cleaned ? `${cleaned}\n` : ''}${marker}`.slice(0, 2000) : cleaned;
+  }
   const { error } = await supabase.from('job_applications').update(payload).eq('id', id);
   if (error) throw new Error(error.message);
 }
