@@ -2,7 +2,14 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Loader2, Printer, XCircle } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
-import { APPLICATION_FEE_LABEL, BANK_DETAILS } from '../../content/careers';
+import {
+  APPLICATION_FEE_LABEL,
+  APPLICATION_FEE_PURPOSE,
+  APPLICATION_FEE_REFUND,
+  APPLICATION_INTERVIEW_NOTE,
+  BANK_DETAILS,
+  CAREERS_TAGLINE,
+} from '../../content/careers';
 import { ApplicationStatusResult, fetchApplicationStatus } from '../../services/careersService';
 
 function formatDate(value: string) {
@@ -161,6 +168,16 @@ export const CareerInvoicePage: React.FC = () => {
               <p className="text-xs text-content-muted mt-6">
                 The {APPLICATION_FEE_LABEL} application fee confirms your application with WE 4 U. This document is a computer-generated receipt and needs no signature.
               </p>
+              <p className="text-xs text-content-muted mt-2">
+                {APPLICATION_FEE_PURPOSE}
+              </p>
+              <p className="text-xs text-content-muted mt-2 font-semibold">
+                {APPLICATION_FEE_REFUND}
+              </p>
+              <p className="text-xs text-content-muted mt-2">
+                {APPLICATION_INTERVIEW_NOTE}
+              </p>
+              <p className="text-xs font-heading font-bold text-navy mt-2">{CAREERS_TAGLINE}</p>
             </article>
 
             <p className="text-center mt-4 text-sm print:hidden">

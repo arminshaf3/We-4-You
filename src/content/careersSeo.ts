@@ -1,4 +1,13 @@
-import { APPLICATION_FEE_LABEL, BANK_DETAILS, JOBS, JobOpening, findJob } from './careers';
+import {
+  APPLICATION_FEE_LABEL,
+  APPLICATION_FEE_PURPOSE,
+  APPLICATION_FEE_REFUND,
+  APPLICATION_INTERVIEW_NOTE,
+  BANK_DETAILS,
+  JOBS,
+  JobOpening,
+  findJob,
+} from './careers';
 
 /**
  * Single source of truth for careers SEO. It is used by the React <Seo /> component (client side
@@ -29,7 +38,11 @@ export const CAREERS_FAQ: { question: string; answer: string }[] = [
   },
   {
     question: 'Is there an application fee?',
-    answer: `Yes. Every application has a one-time fee of ${APPLICATION_FEE_LABEL}, paid online with PayHere or by bank transfer. Your application is submitted only after the payment is confirmed. The fee does not guarantee an interview or a job.`,
+    answer: `Yes. Every application has a one-time fee of ${APPLICATION_FEE_LABEL}, paid online with PayHere or by bank transfer. Your application is submitted only after the payment is confirmed. ${APPLICATION_FEE_PURPOSE} ${APPLICATION_FEE_REFUND}`,
+  },
+  {
+    question: 'Will I get an interview?',
+    answer: APPLICATION_INTERVIEW_NOTE,
   },
   {
     question: 'How do I pay by bank transfer?',

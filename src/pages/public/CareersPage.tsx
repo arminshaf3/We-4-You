@@ -148,9 +148,12 @@ export const CareersPage: React.FC = () => {
             <ul className="text-sm space-y-1.5 list-disc pl-5">
               <li>One fee per application, paid by PayHere or bank transfer.</li>
               <li>Your application is only submitted after payment is confirmed.</li>
-              <li>The fee does not guarantee an interview or a job.</li>
+              <li>After you apply, WE 4 U will contact you and schedule an interview. The interview does not guarantee that WE 4 U will confirm you for the job.</li>
+              <li>The Rs. 1,000 application fee is introduced to avoid fake and unnecessary CV submissions and to ensure that only genuinely interested candidates apply.</li>
+              <li>If you are not selected for the job, the full application fee will be refunded.</li>
               <li>We always SMS you from <strong>WE 4 U</strong>.</li>
             </ul>
+            <p className="font-heading font-bold text-navy mt-3">WE 4 U – Your Future, Our Priority.</p>
           </div>
         </section>
 

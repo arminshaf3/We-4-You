@@ -143,6 +143,10 @@ for (const job of JOBS) {
 <h2>What we look for</h2>${listHtml(job.requirements)}
 <h2>How to apply</h2>
 <p>Apply online at <a href="/careers/apply/${job.id}">we4u.care</a>. A one-time application fee of LKR 1,000 applies; your application is submitted once the payment is confirmed.</p>
+<p>After you apply, WE 4 U will contact you and schedule an interview. The interview will take place, but it does not guarantee that WE 4 U will confirm you for the job.</p>
+<p>The Rs. 1,000 application fee is introduced to avoid fake and unnecessary CV submissions and to ensure that only genuinely interested candidates apply.</p>
+<p>If you are not selected for the job, the full application fee will be refunded.</p>
+<p>WE 4 U – Your Future, Our Priority.</p>
 </main>`,
     ),
   );

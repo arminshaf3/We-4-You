@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
+import { ApplicationFeeNotice } from '../../components/public/ApplicationFeeNotice';
 import { FormField, Input, Select, Textarea } from '../../components/common/FormField';
 import {
   APPLICATION_FEE_LABEL,
@@ -260,6 +261,7 @@ export const CareerApplyPage: React.FC = () => {
           <p className="text-sm text-content-body mt-2">
             Application fee {APPLICATION_FEE_LABEL}. Your application is only submitted after payment is confirmed.
           </p>
+          <ApplicationFeeNotice className="mt-4" />
         </header>
 
         <ol className="flex items-center gap-2 mb-6" aria-label="Progress">

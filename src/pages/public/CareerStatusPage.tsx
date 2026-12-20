@@ -2,6 +2,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
+import { ApplicationFeeNotice } from '../../components/public/ApplicationFeeNotice';
 import { FormField, Input } from '../../components/common/FormField';
 import { APPLICATION_FEE_LABEL, BANK_DETAILS, SUPPORT_WHATSAPP } from '../../content/careers';
 import {
@@ -143,7 +144,6 @@ export const CareerStatusPage: React.FC = () => {
                     <h1 className="text-xl font-heading font-bold text-navy">Application received</h1>
                     <p className="text-sm text-content-body mt-1">
                       Your {APPLICATION_FEE_LABEL} fee is confirmed and your application is now with our team. We have sent an SMS from WE 4 U.
-                      We will contact you if you are shortlisted.
                     </p>
                     <Link
                       to={`/careers/invoice?ref=${encodeURIComponent(data.reference)}&t=${encodeURIComponent(token)}`}
@@ -245,6 +245,8 @@ export const CareerStatusPage: React.FC = () => {
               )}
             </>
           )}
+
+          {data && <ApplicationFeeNotice />}
 
           <div className="pt-2">
             <Button to="/careers" variant="outline" size="md">

@@ -4,6 +4,7 @@ import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
 import { APPLICATION_FEE_LABEL, JOBS, findJob } from '../../content/careers';
 import { jobPath } from '../../content/careersSeo';
+import { ApplicationFeeNotice } from '../../components/public/ApplicationFeeNotice';
 import { Clock, Info, MapPin } from 'lucide-react';
 
 /**
@@ -82,9 +83,10 @@ export const JobDetailPage: React.FC = () => {
                 <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <p>
                   There is a one-time application fee of <strong>{APPLICATION_FEE_LABEL}</strong> per application. Your application is submitted
-                  only after payment is confirmed, and the fee does not guarantee an interview or a job.
+                  only after payment is confirmed.
                 </p>
               </div>
+              <ApplicationFeeNotice className="mt-4" />
               <div className="mt-5">
                 <Button to={`/careers/apply/${job.id}`} variant="primary" size="lg">
                   Apply for this {noun}

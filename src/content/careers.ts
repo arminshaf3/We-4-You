@@ -4,6 +4,17 @@ export const SUPPORT_WHATSAPP = '0770776666';
 
 export const APPLICATION_FEE_LABEL = 'LKR 1,000';
 
+export const APPLICATION_INTERVIEW_NOTE =
+  'After you apply, WE 4 U will contact you and schedule an interview. The interview will take place, but it does not guarantee that WE 4 U will confirm you for the job.';
+
+export const APPLICATION_FEE_PURPOSE =
+  'The Rs. 1,000 application fee is introduced to avoid fake and unnecessary CV submissions and to ensure that only genuinely interested candidates apply.';
+
+export const APPLICATION_FEE_REFUND =
+  'If you are not selected for the job, the full application fee will be refunded.';
+
+export const CAREERS_TAGLINE = 'WE 4 U – Your Future, Our Priority.';
+
 export const BANK_DETAILS = {
   bank: 'Hatton National Bank (HNB)',
   accountNumber: '144020186518',
