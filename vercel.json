@@ -7,13 +7,13 @@
   },
   "redirects": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/:path((?!api/).*)",
       "has": [{ "type": "host", "value": "we-4-you.vercel.app" }],
       "destination": "https://www.we4u.care/:path*",
       "permanent": true
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/:path((?!api/).*)",
       "has": [{ "type": "host", "value": "we4u.care" }],
       "destination": "https://www.we4u.care/:path*",
       "permanent": true
