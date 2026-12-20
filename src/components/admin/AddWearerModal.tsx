@@ -507,7 +507,7 @@ export const AddWearerModal: React.FC<AddWearerModalProps> = ({
                   onChange={(e) =>
                     commitFormattedInput(e, (v) => v.toUpperCase(), setCustomBandCode)
                   }
-                  placeholder="e.g. W4Y-9921-X4"
+                  placeholder="e.g. SLK-B-000002"
                   className="font-mono uppercase font-bold"
                 />
               </FormField>

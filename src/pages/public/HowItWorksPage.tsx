@@ -171,7 +171,7 @@ export const HowItWorksPage: React.FC = () => {
                 <PhoneCall className="w-5 h-5" />
               </div>
               <span className="text-xs font-semibold uppercase tracking-wider text-content-muted block">2. Office Contact</span>
-              <span className="text-base font-mono font-bold text-navy block">+1 (800) 555-WE4U</span>
+              <span className="text-base font-mono font-bold text-navy block">+94 70 666 6866</span>
               <p className="text-xs text-content-muted">
                 Staffed telephone contact for direct voice communication.
               </p>
@@ -183,7 +183,7 @@ export const HowItWorksPage: React.FC = () => {
               </div>
               <span className="text-xs font-semibold uppercase tracking-wider text-content-muted block">3. Unique Reference</span>
               <span className="text-base font-mono font-bold text-mint-darker bg-mint-pale px-2 py-0.5 rounded border border-emerald-300 inline-block">
-                e.g. W4Y-7821-K9
+                e.g. SLK-A-000001
               </span>
               <p className="text-xs text-content-muted">
                 Confidential code linking strictly to our private database.

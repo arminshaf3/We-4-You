@@ -9,7 +9,7 @@ import { APPLICATION_FEE_LABEL, BANK_DETAILS, JOBS, JobOpening, findJob } from '
 
 export { JOBS };
 
-export const SITE_URL = 'https://we4u.care';
+export const SITE_URL = 'https://www.we4u.care';
 export const BRAND = 'WE 4 U';
 export const OG_IMAGE = `${SITE_URL}/hero-family.jpg`;
 

@@ -39,6 +39,8 @@ import {
   initialSettings,
 } from './fixtures';
 import { supabaseService } from '../services/supabaseService';
+import { applySriLankaPlans } from '../content/billing';
+import { publicOfficePhone } from '../content/siteDetails';
 import { notifyCustomer } from '../services/customerSms';
 import { safeCardRecord } from '../utils/cardPrivacy';
 import { createIsoTimestamp } from '../utils/dateUtils';
@@ -216,7 +218,7 @@ const savePersisted = (key: string, value: any) => {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // In-memory state with robust local storage & cross-tab synchronization
   const [vendors, setVendors] = useState<Vendor[]>(() => loadPersisted('we4u_vendors', initialVendors));
-  const [plans, setPlans] = useState<SubscriptionPlan[]>(() => loadPersisted('we4u_plans', initialPlans));
+  const [plans, setPlans] = useState<SubscriptionPlan[]>(() => applySriLankaPlans(loadPersisted('we4u_plans', initialPlans)));
   const [bands, setBands] = useState<Band[]>(() => deduplicateBands(loadPersisted('we4u_bands', initialBands)));
   const [childrenRecords, setChildrenRecords] = useState<ChildRecord[]>(() => loadPersisted('we4u_children', initialChildren));
   const [subscriptions, setSubscriptions] = useState<Subscription[]>(() => loadPersisted('we4u_subscriptions', initialSubscriptions));
@@ -227,7 +229,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [incidents, setIncidents] = useState<Incident[]>(() => loadPersisted('we4u_incidents', initialIncidents));
   const [enquiries, setEnquiries] = useState<Enquiry[]>(() => loadPersisted('we4u_enquiries', initialEnquiries));
   const [activity, setActivity] = useState<AppActivity[]>(() => loadPersisted('we4u_activity', initialActivity));
-  const [settings, setSettings] = useState<AppSettings>(() => loadPersisted('we4u_settings', initialSettings));
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const stored = loadPersisted('we4u_settings', initialSettings);
+    return { ...stored, officePhone: publicOfficePhone(stored.officePhone) };
+  });
 
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
 
@@ -257,8 +262,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!e.newValue) return;
       try {
         const parsed = JSON.parse(e.newValue);
-        if (e.key === 'we4u_settings') setSettings(parsed);
-        if (e.key === 'we4u_plans') setPlans(parsed);
+        if (e.key === 'we4u_settings') setSettings({ ...parsed, officePhone: publicOfficePhone(parsed.officePhone) });
+        if (e.key === 'we4u_plans') setPlans(applySriLankaPlans(parsed));
         if (e.key === 'we4u_vendors') setVendors(parsed);
         if (e.key === 'we4u_bands') setBands(deduplicateBands(parsed));
         if (e.key === 'we4u_children') setChildrenRecords(parsed);
@@ -322,7 +327,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const syncPlans = () => {
       supabaseService.getPlans().then((data) => {
-        if (data && data.length > 0) setPlans(data);
+        if (data && data.length > 0) setPlans(applySriLankaPlans(data));
       });
     };
     syncPlans();
@@ -427,7 +432,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Active getters — memoized to prevent new references on every render
   const activeVendors = useMemo(() => vendors.filter((v) => v.isActive), [vendors]);
-  const activePlans = useMemo(() => plans.filter((p) => p.isActive), [plans]);
+  const activePlans = useMemo(() => applySriLankaPlans(plans.filter((p) => p.isActive)), [plans]);
 
   // Helper: Activity logger
   const logAction = (
@@ -593,7 +598,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cardDetails,
       transactionId: isCard ? transactionId : undefined,
       amount,
-      currency: 'USD',
+      currency: 'LKR',
       status: paymentStatus,
       paymentDate: new Date().toISOString().substring(0, 10),
       registrationId: refNumber,
@@ -1228,7 +1233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cardDetails: isCard ? safeCardRecord(cardDetails) : undefined,
       transactionId,
       amount,
-      currency: 'USD',
+      currency: 'LKR',
       status: 'verified',
       paymentDate: new Date().toISOString().substring(0, 10),
       childId: sub.childId,
@@ -1250,6 +1255,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notes?: string
   ): Promise<{ success: boolean; message: string }> => {
     const sub = subscriptions.find((s) => s.id === subscriptionId);
+    const reminderPlan = plans.find((p) => p.id === sub?.planId);
+    if (sub && (reminderPlan?.durationMonths === 12 || /annual/i.test(sub.planId))) {
+      return { success: false, message: 'Annual plans do not receive renewal reminders.' };
+    }
     const child = childrenRecords.find((c) => c.id === sub?.childId);
     const guardianName = child?.primaryGuardian?.fullName || 'Guardian';
     const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 16);
@@ -1337,7 +1346,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           cardDetails: safeCardRecord(params.cardDetails),
           transactionId: txnId,
           amount,
-          currency: 'USD',
+          currency: 'LKR',
           status: 'verified',
           paymentDate: today,
           childId: child?.id,
@@ -1361,7 +1370,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cardDetails: safeCardRecord(params.cardDetails),
       transactionId: txnId,
       amount,
-      currency: 'USD',
+      currency: 'LKR',
       status: 'verified',
       paymentDate: today,
       payerName: params.guardianName,

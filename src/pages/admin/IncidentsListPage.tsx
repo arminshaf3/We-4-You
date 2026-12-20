@@ -47,7 +47,7 @@ export const IncidentsListPage: React.FC = () => {
     return matchesSearch && matchesStatus;
   });
 
-  // Handle URL query parameters (e.g. ?new=true&band=W4Y-1082-M4 from Band Lookup)
+  // Handle URL query parameters (e.g. ?new=true&band=SLK-A-000001 from Band Lookup)
   useEffect(() => {
     if (searchParams.get('new') === 'true') {
       setIsNewModalOpen(true);
@@ -327,11 +327,11 @@ export const IncidentsListPage: React.FC = () => {
               </Select>
             </FormField>
 
-            <FormField label="Quoted Band Reference" required hint="e.g. W4Y-1082-M4">
+            <FormField label="Quoted Band Reference" required hint="e.g. SLK-A-000001">
               <Input
                 value={bandRef}
                 onChange={(e) => commitFormattedInput(e, (value) => value.toUpperCase(), setBandRef)}
-                placeholder="W4Y-XXXX-XX"
+                placeholder="SLK-A-000001"
                 className="font-mono uppercase font-bold"
                 required
               />

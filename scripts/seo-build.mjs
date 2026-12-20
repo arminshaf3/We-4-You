@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Runs automatically after `npm run build` (npm "postbuild").
  *
  *  1. Writes sitemap.xml (static pages + every job page) to dist/ and public/.
@@ -148,4 +148,33 @@ for (const job of JOBS) {
   );
 }
 
-console.log(`[seo-build] sitemap with ${urls.length} URLs; pre-rendered /careers and ${JOBS.length} job pages.`);
+// Other public pages: unique title, description and canonical in the static HTML.
+const publicPages = [
+  ['/about', 'About We 4 You | We 4 You', 'WE 4 U (PVT) LTD provides identification wristbands and a central office contact service for families in all provinces of Sri Lanka.'],
+  ['/how-it-works', 'How the Identification Band Works | We 4 You', 'Register a band, wear it anywhere in Sri Lanka, and our office contacts your people if someone reports the code. Sri Lanka emergency hotline: +94 70 666 6866.'],
+  ['/subscriptions', 'Band Subscription Plans in LKR | We 4 You', 'Monthly plan at LKR 5 per day and annual plan at LKR 4 per day, with a first-month-free annual offer, multi-child discounts and a 3-month payment grace period.'],
+  ['/register', 'Register Your Band | We 4 You', 'Register a We 4 You identification band. Band serial numbers use SLK with series A to E. Each band is for one person only and must never be transferred or shared.'],
+  ['/contact', 'Contact We 4 You | We 4 You', 'Contact the We 4 You office about a band, registration, or subscription. Sri Lanka emergency hotline: +94 70 666 6866.'],
+  ['/found-band', 'Found a We 4 You Band | We 4 You', 'Found someone wearing a We 4 You band anywhere in Sri Lanka? Report the SLK serial code and our office contacts the registered person.'],
+  ['/faq', 'Frequently Asked Questions | We 4 You', 'Answers about We 4 You bands, who can wear them, subscriptions, and how the office contact service works.'],
+  ['/we4u', 'We4U | WE 4 U (PVT) LTD Identification Band | We 4 You', 'We4U and WE 4 U (PVT) LTD provide the We 4 You identification band on we4u.care for children, adults, and seniors in every province of Sri Lanka.'],
+  ['/privacy-policy', 'Privacy Policy | We 4 You', 'Personal details and photos are not shown publicly online. Sensitive subscriber data is kept on our isolated, offline office server.'],
+  ['/terms', 'Terms and Conditions | We 4 You', 'Terms for buying a We 4 You identification band and subscribing to the contact service at we4u.care. Each band is for one person only.'],
+  ['/return-policy', 'Return Policy | We 4 You', 'Return and refund rules for We 4 You identification bands.'],
+];
+
+for (const [path, title, description] of publicPages) {
+  write(
+    path,
+    render(
+      { path, title, description, jsonLd: [] },
+      `<main style="max-width:880px;margin:0 auto;padding:24px;font-family:Inter,Arial,sans-serif">
+<h1>${esc(title.replace(/ \| We 4 You$/, ''))}</h1>
+<p>${esc(description)}</p>
+<nav><a href="/">Home</a> · <a href="/subscriptions">Subscriptions</a> · <a href="/register">Register a Band</a> · <a href="/found-band">Found a Band?</a> · <a href="/careers">Careers</a> · <a href="/contact">Contact</a></nav>
+</main>`,
+    ),
+  );
+}
+
+console.log(`[seo-build] sitemap with ${urls.length} URLs; pre-rendered /careers, ${JOBS.length} job pages and ${publicPages.length} public pages.`);

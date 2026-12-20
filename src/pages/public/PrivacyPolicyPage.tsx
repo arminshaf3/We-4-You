@@ -93,7 +93,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                   <li>Child's first name or preferred nickname.</li>
                   <li>Child's age or age group (e.g. 0–12 years).</li>
                   <li>Voluntary medical notes (e.g. allergies, diabetic alert).</li>
-                  <li>Band reference code (e.g. W4Y-XXXX-XX).</li>
+                  <li>Band reference code (e.g. SLK-A-000001).</li>
                   <li>Order details, subscription tier, and transaction ID.</li>
                 </ul>
               </div>
@@ -119,7 +119,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base">
               <li><strong>Order Fulfillment &amp; Delivery:</strong> To package and dispatch your wristbands via postal and courier services to your address across Sri Lanka.</li>
               <li><strong>Central Guardian Reconnection:</strong> To maintain an active emergency registry so our 24/7 central office can reach you immediately if your child is lost or needs assistance.</li>
-              <li><strong>Payment Processing:</strong> To verify subscription status, process online transactions, and handle renewal notices.</li>
+              <li><strong>Payment Processing:</strong> To verify subscription status, process online transactions, and handle subscription payments. Annual plans do not receive renewal reminders.</li>
               <li><strong>Customer Support:</strong> To answer your inquiries, replace damaged bands, or assist with registry updates.</li>
             </ul>
           </section>
@@ -150,7 +150,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                 <p>
-                  <strong>No Public Display:</strong> A child's full name, photograph, address, and home details are <strong>never printed on the exterior of the wristband</strong> and are never exposed publicly on the web.
+                  <strong>No Public Display:</strong> Personal details and photos are <strong>not shown publicly online</strong>. A wearer's full name, photograph, address, and home details are never printed on the exterior of the wristband.
                 </p>
               </div>
             </div>
@@ -223,6 +223,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               We implement comprehensive technical and organizational measures to safeguard your family's records:
             </p>
             <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base">
+              <li><strong>Offline office server:</strong> Sensitive subscriber data is kept on our isolated, offline office server. Personal details and photos are not shown publicly online.</li>
               <li><strong>Encryption:</strong> Data in transit is protected using TLS 1.3 encryption, and database tables are encrypted at rest.</li>
               <li><strong>Access Control:</strong> Staff access to guardian registry records requires multi-factor authentication, role-based security permissions, and immutable audit logs.</li>
               <li><strong>Retention:</strong> Personal data is retained for the active period of your registered subscription. If a subscription is ended or cancelled, records are securely archived or purged in accordance with our data retention schedule.</li>

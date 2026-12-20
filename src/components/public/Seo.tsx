@@ -1,8 +1,8 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { OG_IMAGE, careersSeoFor } from '../../content/careersSeo';
 
-const SITE = 'https://we4u.care';
+const SITE = 'https://www.we4u.care';
 const SITE_NAME = 'We 4 You';
 
 const PAGES: Record<string, { title: string; description: string }> = {

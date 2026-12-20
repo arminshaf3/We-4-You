@@ -1,4 +1,4 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /login
@@ -9,5 +9,5 @@ Disallow: /careers/invoice
 Disallow: /i/
 Disallow: /p/
 
-Host: https://we4u.care
-Sitemap: https://we4u.care/sitemap.xml
+Host: https://www.we4u.care
+Sitemap: https://www.we4u.care/sitemap.xml

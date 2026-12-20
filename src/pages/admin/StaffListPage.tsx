@@ -64,7 +64,7 @@ export const StaffListPage: React.FC = () => {
           id: 'staff-coord-01',
           email: 'support@we4u.com',
           fullName: 'Support Incident Coordinator',
-          phone: '+1 (800) 555-WE4U',
+          phone: '+94 70 666 6866',
           role: 'support',
           createdAt: new Date().toISOString().substring(0, 10),
         },

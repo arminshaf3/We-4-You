@@ -29,7 +29,7 @@ export const FaqPage: React.FC = () => {
       category: 'Band Codes',
       question: 'Where do I find the band reference code?',
       answer:
-        'The unique reference code (formatted e.g. W4Y-7821-K9) is permanently laser-engraved on the outer surface of your band alongside our office phone number and website address.',
+        'The unique reference code (formatted e.g. SLK-A-000001) is permanently laser-engraved on the outer surface of your band alongside our office phone number and website address.',
     },
     {
       category: 'Subscriptions',

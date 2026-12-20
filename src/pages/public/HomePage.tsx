@@ -307,7 +307,7 @@ export const HomePage: React.FC = () => {
                       <span className="text-sm font-semibold text-navy">Wearer &amp; Band Reference</span>
                     </div>
                     <span className="text-xs font-mono font-bold text-navy bg-mint-pale px-2 py-1 rounded border border-emerald-300/60">
-                      W4Y-XXXX-XX
+                      SLK-A-000001
                     </span>
                   </div>
 

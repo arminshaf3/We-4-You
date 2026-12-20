@@ -55,25 +55,25 @@ export const RegistrationConfirmationPage: React.FC = () => {
   const latestReg = registrations.length > 0 ? registrations[0] : null;
 
   const referenceNumber = state?.referenceNumber || latestReg?.referenceNumber || 'REG-2026-0186';
-  const bandCode = state?.bandCode || latestReg?.bandCode || 'W4Y-7821-K9';
+  const bandCode = state?.bandCode || latestReg?.bandCode || 'SLK-A-000001';
   const childName = state?.childName || latestReg?.child?.name || 'Leo Vance';
   const childBirthDate = state?.childBirthDate || latestReg?.child?.birthDate;
   const childAge = state?.childAge || latestReg?.child?.calculatedAge || latestReg?.child?.ageRange;
   const childBloodGroup = state?.childBloodGroup || latestReg?.child?.bloodGroup;
   const guardianName = state?.guardianName || latestReg?.guardian?.fullName || 'Elena Vance';
-  const guardianPhone = state?.guardianPhone || latestReg?.guardian?.mobile || '+1 (555) 234-5678';
+  const guardianPhone = state?.guardianPhone || latestReg?.guardian?.mobile || '';
   const guardianAddress = state?.guardianAddress || latestReg?.guardian?.address;
   const guardianLanguage = state?.guardianLanguage || latestReg?.guardian?.preferredLanguage || 'English';
   const vendorName = state?.vendorName || 'Downtown Pharmacy & Care Supplies';
-  const durationMonths = state?.durationMonths || 24;
+  const durationMonths = state?.durationMonths || 12;
   const isCardPaid = state?.isCardPaid ?? latestReg?.paymentStatus === 'verified';
   const transactionId = state?.transactionId || latestReg?.cardDetails?.transactionId || 'TXN-CARD-2026-432870';
   const receiptRef = state?.receiptRef || latestReg?.paymentRef || 'CARD-2026-7358';
-  const amountPaid = state?.amountPaid || 49.0;
-  const amountFormatted = state?.amountFormatted || `$${amountPaid.toFixed(2)} USD`;
+  const amountPaid = state?.amountPaid || 1460;
+  const amountFormatted = state?.amountFormatted || `LKR ${amountPaid.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const cardBrand = state?.cardBrand || latestReg?.cardDetails?.brand || 'Mastercard';
   const cardLast4 = state?.cardLast4 || latestReg?.cardDetails?.last4 || '6545';
-  const planName = state?.planName || (durationMonths === 24 ? 'Two-Year Extended Plan' : 'Annual Family Support');
+  const planName = state?.planName || (durationMonths === 1 ? 'Monthly Plan' : 'Annual Plan');
   const paymentDate = state?.paymentDate || latestReg?.submissionDate || new Date().toISOString().substring(0, 10);
 
   const handlePrint = () => {

@@ -545,7 +545,7 @@ export const AddRegistrationModal: React.FC<AddRegistrationModalProps> = ({
                   onChange={(e) =>
                     commitFormattedInput(e, (v) => v.toUpperCase(), setCustomBandCode)
                   }
-                  placeholder="e.g. W4Y-1082-M4"
+                  placeholder="e.g. SLK-A-000001"
                   className="font-mono uppercase font-bold"
                 />
               </FormField>

@@ -35,7 +35,7 @@ export const TermsPage: React.FC = () => {
             <span>Last updated: November 2, 2026</span>
           </p>
           <p className="text-base sm:text-lg text-content-body mt-4 leading-relaxed font-body">
-            Welcome to <strong>We 4 You</strong>. These Business Terms &amp; Conditions govern the purchase of our child identification wristbands, subscription to our central guardian contact service, and use of our website (<a href="https://we4u.care" className="text-navy font-semibold underline">we4u.care</a>).
+            Welcome to <strong>We 4 You</strong>. These Business Terms &amp; Conditions govern the purchase of our child identification wristbands, subscription to our central guardian contact service, and use of our website (<a href="https://www.we4u.care" className="text-navy font-semibold underline">www.we4u.care</a>).
           </p>
         </div>
 
@@ -72,6 +72,9 @@ export const TermsPage: React.FC = () => {
             <p>
               Each wristband is stamped with a unique alphanumeric reference code and our central office telephone hotline. When a child wearing the band is lost, disoriented, or in need of assistance, anyone finding the child can contact our central office hotline. Our staff verifies the identification reference in our private registry and immediately coordinates contact with the registered parent or guardian.
             </p>
+            <p>
+              <strong>One person per band:</strong> Each band is strictly for one person only and must never be transferred to or shared with someone else.
+            </p>
             <div className="p-4 rounded-brand bg-amber-50/80 border border-amber-200/90 text-sm text-amber-950 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <p>
@@ -95,6 +98,9 @@ export const TermsPage: React.FC = () => {
             </p>
             <ul className="list-disc pl-6 space-y-1.5 text-sm sm:text-base">
               <li><strong>Currency &amp; Pricing:</strong> All prices displayed on our website for domestic customers in Sri Lanka are quoted and billed in <strong>Sri Lankan Rupees (LKR)</strong> (or designated USD conversions for international orders where specified), inclusive of applicable domestic taxes unless stated otherwise.</li>
+              <li><strong>Subscription rates:</strong> The monthly plan is LKR 5 per day. The annual plan is LKR 4 per day, with a first-month-free annual offer and multi-child discounts.</li>
+              <li><strong>Grace period:</strong> Payments have a 3-month grace period. Service is not cut off during that period.</li>
+              <li><strong>Renewal reminders:</strong> Annual plans do not receive renewal reminders.</li>
               <li><strong>Payment Methods:</strong> We accept payment via major credit and debit cards (Visa, MasterCard), licensed online payment gateways, and direct domestic bank transfers with verified deposit slips.</li>
               <li><strong>Order Confirmation:</strong> An order is deemed accepted once our system issues a valid electronic receipt and order confirmation. We reserve the right to decline or cancel orders in cases of stock unavailability or suspected fraudulent transactions.</li>
             </ul>

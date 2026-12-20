@@ -140,7 +140,7 @@ export const SubscriptionsPage: React.FC = () => {
                     {formatPlanPrice(plan)}
                   </span>
                   <span className="text-xs text-content-muted mt-1 block">
-                    Duration: {plan.durationMonths} months coverage
+                    {plan.durationMonths === 1 ? 'LKR 5 per day' : 'LKR 4 per day'} · Duration: {plan.durationMonths} {plan.durationMonths === 1 ? 'month' : 'months'} coverage
                   </span>
                 </div>
 
@@ -194,7 +194,7 @@ export const SubscriptionsPage: React.FC = () => {
               </h2>
             </div>
             <p className="text-base text-content-body leading-relaxed">
-              When your subscription approaches its expiry, you can renew it directly with our office or online with credit card. Early renewal automatically extends from your current expiry date without interruption, ensuring continuous active protection.
+              If a payment is late, service continues through a 3-month payment grace period, with no service cut-off during that period. Annual plans do not receive renewal reminders. You can renew directly with our office or online with a card.
             </p>
             <p className="text-xs text-content-muted">
               You do not need to purchase a new band to renew service unless your original band has been damaged or lost.
@@ -203,7 +203,7 @@ export const SubscriptionsPage: React.FC = () => {
 
           <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col justify-start lg:justify-end gap-3">
             <Button
-              onClick={() => handleOpenDirectCheckout(activePlans[0] || { id: 'PLAN-ANNUAL', name: 'Annual Support', durationMonths: 12, priceFormatted: '$29.00 / yr', priceAmount: 29, currency: 'USD', description: '', isActive: true, isProvisional: false, features: [] })}
+              onClick={() => handleOpenDirectCheckout(activePlans.find((plan) => plan.durationMonths === 12) || activePlans[0])}
               variant="primary"
               size="md"
               leftIcon={<CreditCard className="w-4 h-4" />}
@@ -270,7 +270,7 @@ export const SubscriptionsPage: React.FC = () => {
               </div>
               <div className="flex justify-between items-center pb-2 border-b border-border-subtle">
                 <span className="text-content-muted">Amount Paid:</span>
-                <span className="font-bold text-[#088F5B] text-base">${completedPayment.amount.toFixed(2)} USD</span>
+                <span className="font-bold text-[#088F5B] text-base">{formatMoney(completedPayment.amount, completedPayment.currency || 'LKR')}</span>
               </div>
               <div className="flex justify-between items-center pb-2 border-b border-border-subtle">
                 <span className="text-content-muted">Payment Method:</span>
@@ -281,7 +281,7 @@ export const SubscriptionsPage: React.FC = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-content-muted">Band Reference:</span>
-                <span className="font-mono font-bold text-navy uppercase">{directBandCode || 'W4Y-BAND'}</span>
+                <span className="font-mono font-bold text-navy uppercase">{directBandCode || 'SLK-A-000001'}</span>
               </div>
             </div>
 
@@ -338,14 +338,14 @@ export const SubscriptionsPage: React.FC = () => {
                     label="Band Reference Code"
                     id="directBandCode"
                     required
-                    hint="Printed code on the physical band (e.g. W4Y-1082-M4)"
+                    hint="Printed code on the physical band (e.g. SLK-A-000001)"
                     error={formErrors.bandCode}
                   >
                     <Input
                       id="directBandCode"
                       value={directBandCode}
                       onChange={(e) => commitFormattedInput(e, (value) => value.toUpperCase(), setDirectBandCode)}
-                      placeholder="W4Y-1082-M4"
+                      placeholder="SLK-A-000001"
                       className="font-mono uppercase font-semibold text-sm"
                       required
                     />

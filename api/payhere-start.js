@@ -8,6 +8,24 @@ import {
   publicSiteUrl,
 } from './_lib/payhere.js';
 import { supabaseRest } from './_lib/supabaseAdmin.js';
+import { ANNUAL_PLAN, MONTHLY_PLAN, officialPlan } from './_lib/billing.js';
+
+async function ensureOfficialPlans() {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  for (const plan of [MONTHLY_PLAN, ANNUAL_PLAN]) {
+    await supabaseRest('plans?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(plan),
+    }).catch(() => {});
+  }
+  // Older USD multi-year plans are replaced by the monthly and annual Sri Lanka plans.
+  await supabaseRest('plans?id=in.(plan_2year,plan_3year,PLAN-2YEAR,PLAN-GUARDIAN-PLUS)', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ is_active: false }),
+  }).catch(() => {});
+}
 
 export default async function handler(req, res) {
   applyCors(req, res);
@@ -38,7 +56,13 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Plan, name, email, and mobile number are required for PayHere.' });
     }
 
-    const planRes = await supabaseRest(`plans?id=eq.${encodeURIComponent(planId)}&select=*&limit=1`);
+    await ensureOfficialPlans();
+    const official = officialPlan(planId);
+    if (!official) {
+      return res.status(400).json({ error: 'Please choose the monthly plan or the annual plan.' });
+    }
+
+    const planRes = await supabaseRest(`plans?id=eq.${encodeURIComponent(official.id)}&select=*&limit=1`);
     const plans = await planRes.json();
     const plan = Array.isArray(plans) ? plans[0] : null;
     if (!planRes.ok) {
@@ -51,8 +75,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: `That subscription plan is not available (${planId}).` });
     }
 
-    const amount = formatPayHereAmount(Number(plan.price || 0));
-    const currency = String(plan.currency || 'LKR').toUpperCase() === 'USD' ? 'USD' : 'LKR';
+    const amount = formatPayHereAmount(official.price);
+    const currency = 'LKR';
     if (currency === 'LKR' && Number(amount) < 20) {
       return res.status(400).json({
         error: `PayHere requires at least LKR 20.00. This plan is LKR ${amount}. Raise the plan price in Admin → Plans, then try again.`,

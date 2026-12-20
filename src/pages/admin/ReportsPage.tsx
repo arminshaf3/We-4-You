@@ -542,7 +542,7 @@ export const ReportsPage: React.FC = () => {
                 We 4 You Child Safety & Identification Registry &bull; Confidential Financial Statement
               </p>
               <p className="text-[9px] text-slate-400 mt-0.5">
-                100 Safety Blvd, Suite 400 &bull; support@we4you.org &bull; www.we4you.org &bull; Generated: {formatCorporateDateTime(reportGeneratedAt)}
+                No 21, Somasundram Avenue, Chundikuli, Jaffna &bull; support@we4you.org &bull; www.we4u.care &bull; Generated: {formatCorporateDateTime(reportGeneratedAt)}
               </p>
             </div>
           </div>

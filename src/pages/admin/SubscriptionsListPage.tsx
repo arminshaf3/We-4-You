@@ -237,7 +237,9 @@ export const SubscriptionsListPage: React.FC = () => {
             <span>Edit Price</span>
           </button>
 
-          {(sub.status === 'expiring_soon' || sub.status === 'expired') && (
+          {(sub.status === 'expiring_soon' || sub.status === 'expired') &&
+            !/annual/i.test(sub.planId) &&
+            plans.find((p) => p.id === sub.planId)?.durationMonths !== 12 && (
             <button
               type="button"
               onClick={() => handleOpenReminder(sub)}
@@ -263,7 +265,7 @@ export const SubscriptionsListPage: React.FC = () => {
               </div>
               <span>{sub.reminderCount && sub.reminderCount > 0 ? `Reminded (${sub.reminderCount})` : 'Reminder'}</span>
             </button>
-          )}
+            )}
 
           <button
             type="button"

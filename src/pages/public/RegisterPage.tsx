@@ -5,6 +5,7 @@ import { FormField, Input, Select, Textarea, commitFormattedInput } from '../../
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { CardFormData } from '../../components/common/CardPaymentForm';
 import { formatMoney, formatPlanPrice } from '../../utils/planPrice';
+import { BAND_CODE_FORMAT_LABEL, SINGLE_WEARER_NOTE, normalizeBandCode } from '../../content/siteDetails';
 import { splitPersonName, startPayHereCheckout } from '../../services/payhere';
 import { notifyCustomer } from '../../services/customerSms';
 import { useApp } from '../../context/AppContext';
@@ -186,17 +187,6 @@ export const RegisterPage: React.FC = () => {
   const handleRemovePhoto = () => {
     setPhotoUrl('');
     setPhotoPreview(null);
-  };
-
-  // Normalize Band Reference: format with hyphens uppercase
-  const normalizeBandCode = (input: string) => {
-    let clean = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (clean.length > 3 && clean.length <= 7) {
-      return `${clean.slice(0, 3)}-${clean.slice(3)}`;
-    } else if (clean.length > 7) {
-      return `${clean.slice(0, 3)}-${clean.slice(3, 7)}-${clean.slice(7, 9)}`;
-    }
-    return clean;
   };
 
   const handleBandCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -730,7 +720,7 @@ export const RegisterPage: React.FC = () => {
                   </div>
                 </div>
                 <span className="text-2xs font-bold text-slate-400 font-mono uppercase bg-slate-100 px-2 py-0.5 rounded">
-                  Format: W4Y-XXXX-XX
+                  Format: {BAND_CODE_FORMAT_LABEL}
                 </span>
               </div>
 
@@ -740,7 +730,7 @@ export const RegisterPage: React.FC = () => {
                     id="bandCode"
                     value={bandCode}
                     onChange={handleBandCodeChange}
-                    placeholder="W4Y-7821-K9"
+                    placeholder="SLK-A-000001"
                     className="font-mono uppercase font-bold text-navy text-base tracking-wider h-12"
                     error={!!errors.bandCode || (bandInventoryStatus !== null && !bandInventoryStatus.isValid && bandInventoryStatus.status !== 'checking' && bandCode.trim().length >= 4)}
                   />
@@ -757,6 +747,11 @@ export const RegisterPage: React.FC = () => {
                     <span>{errors.bandCode}</span>
                   </p>
                 )}
+
+                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-950 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <p><strong>One person per band:</strong> {SINGLE_WEARER_NOTE}</p>
+                </div>
 
                 {/* Real-time Inventory Verification Status Box */}
                 {bandInventoryStatus && !errors.bandCode && (
@@ -1033,7 +1028,7 @@ export const RegisterPage: React.FC = () => {
                     type="tel"
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value)}
-                    placeholder="+1 (555) 012-7819"
+                    placeholder="+94 77 123 4567"
                     error={!!errors.mobile}
                   />
                 </FormField>
@@ -1043,7 +1038,7 @@ export const RegisterPage: React.FC = () => {
                     type="tel"
                     value={secondaryPhone}
                     onChange={(e) => setSecondaryPhone(e.target.value)}
-                    placeholder="+1 (555) 012-7820"
+                    placeholder="+94 77 123 4568"
                     error={!!errors.secondaryPhone}
                   />
                 </FormField>
@@ -1055,7 +1050,7 @@ export const RegisterPage: React.FC = () => {
                   <Input
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="e.g. 742 Evergreen Terrace, Springfield, OR"
+                    placeholder="e.g. No 21, Somasundram Avenue, Chundikuli, Jaffna"
                   />
                 </FormField>
 
@@ -1115,7 +1110,7 @@ export const RegisterPage: React.FC = () => {
                           type="tel"
                           value={secPhone}
                           onChange={(e) => setSecPhone(e.target.value)}
-                          placeholder="+1 (555) 012-7825"
+                          placeholder="+94 77 123 4569"
                           error={!!errors.secPhone}
                         />
                       </FormField>

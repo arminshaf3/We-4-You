@@ -133,7 +133,7 @@ export const FoundBandPage: React.FC = () => {
             </div>
             <div className="bg-white/10 p-3.5 rounded-brand">
               <strong className="block text-white font-semibold mb-1">2. Note Band Code</strong>
-              <span>Locate the reference code printed on their wristband (e.g. <span className="font-mono text-mint font-bold">W4Y-1082-M4</span>).</span>
+              <span>Locate the reference code printed on their wristband (e.g. <span className="font-mono text-mint font-bold">SLK-A-000001</span>).</span>
             </div>
             <div className="bg-white/10 p-3.5 rounded-brand">
               <strong className="block text-white font-semibold mb-1">3. Report or Call</strong>
@@ -219,14 +219,14 @@ export const FoundBandPage: React.FC = () => {
                   <FormField
                     label="Printed Band Reference Code"
                     required
-                    hint="Look on the outer surface of the wristband (e.g. W4Y-1082-M4)"
+                    hint="Look on the outer surface of the wristband (e.g. SLK-A-000001)"
                   >
                     <div className="relative">
                       <Input
                         type="text"
                         value={bandCode}
                         onChange={(e) => commitFormattedInput(e, (value) => value.toUpperCase(), setBandCode)}
-                        placeholder="e.g. W4Y-1082-M4"
+                        placeholder="e.g. SLK-A-000001"
                         required
                         className="font-mono uppercase font-bold text-base tracking-wider"
                       />

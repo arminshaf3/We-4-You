@@ -5,6 +5,20 @@
       "maxDuration": 30
     }
   },
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "we-4-you.vercel.app" }],
+      "destination": "https://www.we4u.care/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "we4u.care" }],
+      "destination": "https://www.we4u.care/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

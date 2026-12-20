@@ -7,7 +7,7 @@ import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../context/AppContext';
 import { SubscriptionPlan } from '../../types';
 import { cleanAndResolveImageUrl, extractImageFromClipboard } from '../../utils/imageUtils';
-import { formatPlanPrice } from '../../utils/planPrice';
+import { formatMoney, formatPlanPrice } from '../../utils/planPrice';
 import {
   Settings,
   Save,
@@ -168,8 +168,8 @@ export const SettingsPage: React.FC = () => {
 
   // Quick Plan Edit Modal inside Settings
   const [selectedPlanToEdit, setSelectedPlanToEdit] = useState<SubscriptionPlan | null>(null);
-  const [quickPlanPrice, setQuickPlanPrice] = useState<number>(29);
-  const [quickPlanFormatted, setQuickPlanFormatted] = useState<string>('$29.00 / year');
+  const [quickPlanPrice, setQuickPlanPrice] = useState<number>(1460);
+  const [quickPlanFormatted, setQuickPlanFormatted] = useState<string>('LKR 1,460.00 / year');
 
   // Keep initial settings synced on initial mount.
   // Do NOT re-sync while the component is mounted to avoid wiping out user keystrokes.
@@ -945,7 +945,7 @@ export const SettingsPage: React.FC = () => {
                   <div className="flex items-center gap-3 self-end sm:self-center">
                     <div className="text-right">
                       <span className="font-bold text-navy text-sm block font-mono">{formatPlanPrice(p)}</span>
-                      <span className="text-3xs text-content-muted block">${p.priceAmount.toFixed(2)} USD</span>
+                      <span className="text-3xs text-content-muted block">{formatMoney(p.priceAmount, p.currency || 'LKR')}</span>
                     </div>
 
                     <Button
@@ -1000,7 +1000,7 @@ export const SettingsPage: React.FC = () => {
                     value={officePhone}
                     onChange={(e) => setOfficePhone(e.target.value)}
                     required
-                    placeholder="+1 (800) 555-WE4U"
+                    placeholder="+94 70 666 6866"
                     className="w-full h-11 pl-10 pr-4 text-sm font-medium rounded-brand border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white text-navy transition-all focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy"
                   />
                 </div>
@@ -1387,7 +1387,7 @@ export const SettingsPage: React.FC = () => {
                   </div>
                   <div className="overflow-hidden">
                     <span className="text-3xs text-slate-400 block font-medium">Helpline</span>
-                    <span className="font-bold text-xs truncate block">{officePhone || '+1 (800) 555-WE4U'}</span>
+                    <span className="font-bold text-xs truncate block">{officePhone || '+94 70 666 6866'}</span>
                   </div>
                 </div>
 

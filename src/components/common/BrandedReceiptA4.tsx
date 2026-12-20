@@ -411,9 +411,9 @@ export const BrandedReceiptA4: React.FC<BrandedReceiptA4Props> = ({
         {/* Content overlaid on navy bottom footer */}
         <div className="relative z-10 h-full flex items-end justify-end px-6 sm:px-10 pb-4 text-white text-[11px] text-right space-y-0.5 font-body leading-snug">
           <div>
-            <p className="font-semibold text-slate-200">100 Safety Blvd, Suite 400, City Center</p>
-            <p className="text-slate-300">+022 343 555 4545 / +1 (800) 555-WE4U</p>
-            <p className="text-[#8ad4fa] font-medium">www.we4you.org &bull; support@we4you.org</p>
+            <p className="font-semibold text-slate-200">No 21, Somasundram Avenue, Chundikuli, Jaffna, City Center</p>
+            <p className="text-slate-300">+94 70 666 6866</p>
+            <p className="text-[#8ad4fa] font-medium">www.we4u.care &bull; support@we4you.org</p>
           </div>
         </div>
       </div>

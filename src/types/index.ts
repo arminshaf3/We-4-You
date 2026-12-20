@@ -63,7 +63,7 @@ export type BandStatus = 'available' | 'assigned' | 'lost' | 'replaced' | 'retir
 
 export interface Band {
   id: string;
-  referenceCode: string; // Formatted e.g. W4Y-4891-K2
+  referenceCode: string; // Formatted e.g. SLK-A-000001
   status: BandStatus;
   childId?: string;
   vendorId?: string;
@@ -144,7 +144,7 @@ export interface SubscriptionPlan {
   id: string;
   name: string;
   durationMonths: number;
-  priceFormatted: string; // e.g. "$29.00 / yr" or "Provisional / To Be Confirmed"
+  priceFormatted: string; // e.g. "LKR 1,460.00 / year"
   priceAmount: number;
   currency: string;
   description: string;

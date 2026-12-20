@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../common/Logo';
 import { useApp } from '../../context/AppContext';
+import { publicOfficePhone } from '../../content/siteDetails';
 import { Phone, Mail, MapPin, Clock, ShieldCheck, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -104,7 +105,7 @@ export const Footer: React.FC = () => {
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-mint flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="block font-semibold text-white">{settings.officePhone}</span>
+                  <a href={`tel:${publicOfficePhone(settings.officePhone).replace(/[^0-9+]/g, '')}`} className="block font-semibold text-white">{publicOfficePhone(settings.officePhone)}</a>
                   <span className="text-slate-400">Assistance & Registration</span>
                 </div>
               </li>

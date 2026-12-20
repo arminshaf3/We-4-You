@@ -1,12 +1,13 @@
 import React from 'react';
 import { Building2, Mail, Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { publicOfficePhone } from '../../content/siteDetails';
 
 export const PolicyContactBlock: React.FC = () => {
   const { settings } = useApp();
 
   const officeEmail = settings.officeEmail || 'support@we4you-contact.org';
-  const officePhone = settings.officePhone || '+1 (800) 555-WE4U';
+  const officePhone = publicOfficePhone(settings.officePhone);
   const officeHours = settings.officeHours || 'Monday – Friday, 8:00 AM – 6:00 PM';
 
   return (

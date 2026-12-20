@@ -140,7 +140,7 @@ export const ReturnPolicyPage: React.FC = () => {
                 Step 1: Contact Customer Support
               </p>
               <p className="text-slate-600">
-                Email our support team at <a href="mailto:support@we4you-contact.org" className="text-navy font-semibold underline">support@we4you-contact.org</a> or telephone our hotline at <a href="tel:+18005559348" className="text-navy font-semibold underline">+1 (800) 555-WE4U</a>.
+                Email our support team at <a href="mailto:support@we4you-contact.org" className="text-navy font-semibold underline">support@we4you-contact.org</a> or telephone our hotline at <a href="tel:+94706666866" className="text-navy font-semibold underline">+94 70 666 6866</a>.
               </p>
               <p className="font-semibold text-navy pt-1">
                 Step 2: Provide Required Information

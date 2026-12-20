@@ -388,7 +388,7 @@ export const BandsListPage: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search band code or wearer name (e.g. W4Y-7821-K9)..."
+            placeholder="Search band code or wearer name (e.g. SLK-A-000001)..."
             className="w-full h-10 pl-9 pr-4 text-xs sm:text-sm font-mono uppercase rounded-brand border border-border-subtle focus:outline-none focus:ring-2 focus:ring-navy"
           />
         </div>
@@ -446,14 +446,14 @@ export const BandsListPage: React.FC = () => {
             </div>
           )}
 
-          <FormField label="Band Reference Code" required hint="Format: W4Y-XXXX-XX">
+          <FormField label="Band Reference Code" required hint="Format: SLK-A-000001 to SLK-E-100000, series A to E">
             <Input
               value={newBandCode}
               onChange={(e) => {
                 commitFormattedInput(e, (value) => value.toUpperCase(), setNewBandCode);
                 if (addError) setAddError('');
               }}
-              placeholder="e.g. W4Y-9941-T8"
+              placeholder="e.g. SLK-C-000003"
               className="font-mono uppercase font-semibold"
               required
             />

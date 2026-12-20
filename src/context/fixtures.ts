@@ -1,3 +1,4 @@
+import { SRI_LANKA_PLANS } from '../content/billing';
 import {
   Vendor,
   Band,
@@ -15,10 +16,10 @@ import {
 } from '../types';
 
 export const initialSettings: AppSettings = {
-  officePhone: '+1 (800) 555-WE4U',
+  officePhone: '+94 70 666 6866',
   officeEmail: 'support@we4you-contact.org',
-  officeAddress: 'We 4 You Central Office, 400 Harmony Way, Suite 210',
-  officeHours: 'Monday – Friday, 8:00 AM – 6:00 PM EST',
+  officeAddress: 'No 21, Somasundram Avenue, Chundikuli, Jaffna, Sri Lanka',
+  officeHours: 'Monday – Friday, 8:00 AM – 6:00 PM',
   availableLanguages: ['English', 'Spanish', 'French', 'Arabic'],
   directPurchaseEnabled: true,
   allowPhotoUpload: true,
@@ -100,66 +101,15 @@ export const initialVendors: Vendor[] = [
   },
 ];
 
-export const initialPlans: SubscriptionPlan[] = [
-  {
-    id: 'PLAN-ANNUAL',
-    name: 'Annual Protection Plan',
-    durationMonths: 12,
-    priceFormatted: '$29.00 / year',
-    priceAmount: 29,
-    currency: 'USD',
-    description: '12 months of dedicated 24/7 office emergency contact intermediary coverage and reference monitoring for any individual.',
-    isActive: true,
-    isProvisional: false,
-    features: [
-      'Dedicated office telephone contact coordination',
-      'Private emergency contact reference routing',
-      'Up to 2 registered secondary emergency contacts',
-      'Prompt office relay if wearer is reported or assistance is requested',
-      'Authorized safety and verification terms'
-    ],
-  },
-  {
-    id: 'PLAN-2YEAR',
-    name: 'Two-Year Extended Plan',
-    durationMonths: 24,
-    priceFormatted: '$49.00 / 2 years',
-    priceAmount: 49,
-    currency: 'USD',
-    description: 'Two full years of continuous reassurance and uninterrupted emergency intermediary service.',
-    isActive: true,
-    isProvisional: false,
-    features: [
-      'All Annual Protection benefits for 24 months',
-      'Priority emergency contact record updates anytime',
-      'Simplified renewal without band re-registration',
-      'Office confirmation reports on request',
-      'Authorized safety and verification terms'
-    ],
-  },
-  {
-    id: 'PLAN-GUARDIAN-PLUS',
-    name: 'Family & Care Plus (Provisional)',
-    durationMonths: 36,
-    priceFormatted: 'Pricing to be confirmed',
-    priceAmount: 0,
-    currency: 'USD',
-    description: 'Proposed multi-year subscription with flexible multi-contact emergency notifications.',
-    isActive: true,
-    isProvisional: true,
-    features: [
-      'Proposed multi-wearer linked family & care coverage',
-      'Extended 36-month reference protection',
-      'Quarterly contact detail verification reminders',
-      'Terms and pricing subject to office confirmation'
-    ],
-  },
-];
+export const initialPlans: SubscriptionPlan[] = SRI_LANKA_PLANS.map((plan) => ({
+  ...plan,
+  features: [...plan.features],
+}));
 
 export const initialBands: Band[] = [
   {
     id: 'BND-001',
-    referenceCode: 'W4Y-1082-M4',
+    referenceCode: 'SLK-A-000001',
     status: 'assigned',
     childId: 'CHD-001',
     vendorId: 'VND-001',
@@ -167,7 +117,7 @@ export const initialBands: Band[] = [
   },
   {
     id: 'BND-002',
-    referenceCode: 'W4Y-2940-L1',
+    referenceCode: 'SLK-A-000002',
     status: 'assigned',
     childId: 'CHD-002',
     vendorId: 'VND-002',
@@ -175,7 +125,7 @@ export const initialBands: Band[] = [
   },
   {
     id: 'BND-003',
-    referenceCode: 'W4Y-5832-B7',
+    referenceCode: 'SLK-A-000003',
     status: 'assigned',
     childId: 'CHD-003',
     vendorId: 'VND-003',
@@ -183,41 +133,41 @@ export const initialBands: Band[] = [
   },
   {
     id: 'BND-004',
-    referenceCode: 'W4Y-7821-K9',
+    referenceCode: 'SLK-A-000001',
     status: 'available',
     vendorId: 'VND-001',
   },
   {
     id: 'BND-005',
-    referenceCode: 'W4Y-9014-P3',
+    referenceCode: 'SLK-B-000001',
     status: 'available',
     vendorId: 'VND-002',
   },
   {
     id: 'BND-006',
-    referenceCode: 'W4Y-3319-X5',
+    referenceCode: 'SLK-C-000001',
     status: 'available',
     vendorId: 'VND-004',
   },
   {
     id: 'BND-007',
-    referenceCode: 'W4Y-4190-C8',
+    referenceCode: 'SLK-D-000001',
     status: 'lost',
     childId: 'CHD-004',
     vendorId: 'VND-001',
-    replacementNotes: 'Guardian reported band lost at community center; replaced by W4Y-5832-B7.',
-    replacedByCode: 'W4Y-5832-B7',
+    replacementNotes: 'Guardian reported band lost at community center; replaced by SLK-A-000003.',
+    replacedByCode: 'SLK-A-000003',
   },
   {
     id: 'BND-008',
-    referenceCode: 'W4Y-6201-D4',
+    referenceCode: 'SLK-E-000001',
     status: 'retired',
     replacementNotes: 'Damaged clip during sports activity; retired from service inventory.',
     retiredDate: '2026-01-30',
   },
   {
     id: 'BND-009',
-    referenceCode: 'W4Y-8833-Z1',
+    referenceCode: 'SLK-E-000002',
     status: 'available',
   },
 ];
@@ -255,7 +205,7 @@ export const initialChildren: ChildRecord[] = [
         telephone: '+1 (555) 019-2839',
       },
     ],
-    currentBandCode: 'W4Y-1082-M4',
+    currentBandCode: 'SLK-A-000001',
     subscriptionId: 'SUB-001',
     vendorId: 'VND-001',
     purchaseDate: '2026-02-12',
@@ -290,7 +240,7 @@ export const initialChildren: ChildRecord[] = [
         telephone: '+1 (555) 018-9925',
       },
     ],
-    currentBandCode: 'W4Y-2940-L1',
+    currentBandCode: 'SLK-A-000002',
     subscriptionId: 'SUB-002',
     vendorId: 'VND-002',
     purchaseDate: '2026-03-02',
@@ -324,7 +274,7 @@ export const initialChildren: ChildRecord[] = [
       },
     },
     secondaryGuardians: [],
-    currentBandCode: 'W4Y-5832-B7',
+    currentBandCode: 'SLK-A-000003',
     subscriptionId: 'SUB-003',
     vendorId: 'VND-003',
     purchaseDate: '2026-04-15',
@@ -399,7 +349,7 @@ export const initialRegistrations: Registration[] = [
       nationalId: 'STU-EW-2020',
       medicalNotes: 'No known drug allergies. Wears corrective glasses.',
     },
-    bandCode: 'W4Y-7821-K9',
+    bandCode: 'SLK-A-000001',
     vendorId: 'VND-001',
     planId: 'PLAN-ANNUAL',
     timeline: [
@@ -437,7 +387,7 @@ export const initialRegistrations: Registration[] = [
       nationalId: 'SNR-EC-1952',
       medicalNotes: 'Diabetic alert; pacemaker installed in 2022.',
     },
-    bandCode: 'W4Y-9014-P3',
+    bandCode: 'SLK-B-000001',
     vendorId: 'VND-002',
     planId: 'PLAN-2YEAR',
     timeline: [
@@ -480,7 +430,7 @@ export const initialRegistrations: Registration[] = [
       nationalId: 'ID-AM-1994',
       medicalNotes: 'Severe penicillin allergy. Epileptic alert bracelet paired.',
     },
-    bandCode: 'W4Y-3319-X5',
+    bandCode: 'SLK-C-000001',
     vendorId: 'VND-004',
     planId: 'PLAN-ANNUAL',
     statusReason: 'Contact telephone requires verification of country code.',
@@ -609,7 +559,7 @@ export const initialIncidents: Incident[] = [
   {
     id: 'INC-2026-001',
     incidentRef: 'INC-2026-001',
-    bandReference: 'W4Y-1082-M4',
+    bandReference: 'SLK-A-000001',
     reportType: 'person_found',
     callerName: 'Officer J. Ramos',
     callerContact: '+1 (555) 789-0112',
@@ -642,7 +592,7 @@ export const initialIncidents: Incident[] = [
   {
     id: 'INC-2026-002',
     incidentRef: 'INC-2026-002',
-    bandReference: 'W4Y-6201-D4',
+    bandReference: 'SLK-E-000001',
     reportType: 'band_found_alone',
     callerName: 'High Street Arcade Lost & Found',
     callerContact: '+1 (555) 890-1234',
@@ -705,7 +655,7 @@ export const initialActivity: AppActivity[] = [
     timestamp: '2026-09-18 10:22',
     actor: 'Staff Coordinator Morgan',
     actionType: 'Incident Update',
-    description: 'Recorded telephone contact attempt for incident INC-2026-001 (Band W4Y-1082-M4).',
+    description: 'Recorded telephone contact attempt for incident INC-2026-001 (Band SLK-A-000001).',
     entityType: 'incident',
     entityId: 'INC-2026-001',
   },

@@ -416,7 +416,7 @@ export const PaymentsListPage: React.FC = () => {
               {/* Official Footer for Print */}
               <div className="hidden print:block pt-3 border-t border-slate-200 text-center text-[10px] text-slate-500 space-y-0.5">
                 <p className="font-semibold text-slate-700">Official Computer Generated Payment Receipt &bull; We 4 You Registry</p>
-                <p>100 Safety Blvd, Suite 400 &bull; support@we4you.org &bull; www.we4you.org</p>
+                <p>No 21, Somasundram Avenue, Chundikuli, Jaffna &bull; support@we4you.org &bull; www.we4u.care</p>
                 <p className="text-[9px] text-slate-400">Verified &bull; Electronic payment audit record</p>
               </div>
             </div>

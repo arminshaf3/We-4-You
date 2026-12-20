@@ -223,7 +223,7 @@ export function invoiceNo(reference) {
 }
 
 function siteOrigin() {
-  return (process.env.PUBLIC_SITE_URL || 'https://we4u.care').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (process.env.PUBLIC_SITE_URL || 'https://www.we4u.care').replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
 /** Short invoice link that fits inside one SMS, e.g. we4u.care/i/JOB-ABCD2345/0123456789abcdef0123 */

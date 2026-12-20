@@ -103,7 +103,7 @@ export const BandLookupModal: React.FC<BandLookupModalProps> = ({ isOpen, onClos
           type="text"
           value={query}
           onChange={(e) => commitFormattedInput(e, (value) => value.toUpperCase(), setQuery)}
-          placeholder="Enter printed code (e.g. W4Y-1082-M4)"
+          placeholder="Enter printed code (e.g. SLK-A-000001)"
           className="flex-1 h-12 px-4 text-base font-mono uppercase font-semibold rounded-brand border border-border-subtle bg-white text-navy focus:outline-none focus:ring-2 focus:ring-navy"
         />
         <Button
@@ -250,7 +250,7 @@ export const BandLookupModal: React.FC<BandLookupModalProps> = ({ isOpen, onClos
               <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto" />
               <h4 className="text-base font-heading font-semibold text-navy">No Band Found</h4>
               <p className="text-xs text-content-muted max-w-sm mx-auto">
-                Reference "{query}" was not found in the registry. Please check formatting (e.g. W4Y-1082-M4).
+                Reference "{query}" was not found in the registry. Please check formatting (e.g. SLK-A-000001).
               </p>
             </div>
           )}

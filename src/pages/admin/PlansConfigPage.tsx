@@ -20,7 +20,7 @@ export const PlansConfigPage: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editMonths, setEditMonths] = useState(12);
   const [editPriceStr, setEditPriceStr] = useState('');
-  const [editAmount, setEditAmount] = useState(29);
+  const [editAmount, setEditAmount] = useState(1460);
   const [editDesc, setEditDesc] = useState('');
   const [editIsActive, setEditIsActive] = useState(true);
   const [editIsProvisional, setEditIsProvisional] = useState(false);
@@ -29,8 +29,8 @@ export const PlansConfigPage: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newMonths, setNewMonths] = useState(12);
-  const [newPriceStr, setNewPriceStr] = useState('$29.00 / yr');
-  const [newAmount, setNewAmount] = useState(29);
+  const [newPriceStr, setNewPriceStr] = useState('LKR 1,460.00 / year');
+  const [newAmount, setNewAmount] = useState(1460);
   const [newDesc, setNewDesc] = useState('');
   const [newIsActive, setNewIsActive] = useState(true);
   const [newIsProvisional, setNewIsProvisional] = useState(false);
@@ -104,8 +104,8 @@ export const PlansConfigPage: React.FC = () => {
     setIsAddModalOpen(false);
     setNewName('');
     setNewMonths(12);
-    setNewAmount(29);
-    setNewPriceStr('$29.00 / yr');
+    setNewAmount(1460);
+    setNewPriceStr('LKR 1,460.00 / year');
     setNewDesc('');
   };
 
@@ -269,7 +269,7 @@ export const PlansConfigPage: React.FC = () => {
               required
               value={newPriceStr}
               onChange={(e) => setNewPriceStr(e.target.value)}
-              placeholder="e.g. $49.00 / 2 yrs"
+              placeholder="e.g. LKR 1,460.00 / year"
             />
           </FormField>
 
